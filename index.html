@@ -273,6 +273,30 @@ body{background:#07090f;}
 @keyframes mapSpin{to{transform:rotate(360deg)}}
 @keyframes mapDots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}100%{content:''}}
 @keyframes mapSlide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+
+/* 베타 피드백 */
+#fbBtn{position:fixed;bottom:132px;right:16px;z-index:99;padding:9px 13px;border-radius:999px;border:1px solid var(--gold);background:var(--bg2);color:var(--gold);font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+#fbModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:20px}
+.fb-card{width:100%;max-width:360px;max-height:85vh;overflow-y:auto;box-sizing:border-box;background:var(--card);border:1px solid var(--border2);border-radius:18px;padding:18px 20px}
+.fb-tabs{display:flex;gap:4px;background:var(--bg3);border-radius:10px;padding:3px;margin-bottom:14px}
+.fb-tabs button{flex:1;padding:8px;border:none;border-radius:8px;background:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+.fb-tabs button.on{background:var(--gold);color:#111}
+.qa-input{width:100%;box-sizing:border-box;margin-bottom:6px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:9px 10px;font-size:13px;font-family:inherit}
+textarea.qa-input{min-height:72px;resize:vertical}
+.qa-item{border-top:1px solid var(--border);padding:10px 0;cursor:pointer}
+.qa-title{font-size:13px;font-weight:600;word-break:break-word}
+.qa-meta{font-size:10px;color:var(--muted);margin-top:3px}
+.qa-detail{display:none;margin-top:8px;font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.qa-item.open .qa-detail{display:block}
+.qa-answer{margin-top:8px;padding:10px;border-radius:10px;background:var(--bg3);border-left:3px solid var(--gold)}
+.fb-stars{display:flex;justify-content:center;gap:4px;margin:14px 0}
+.fb-stars button{background:none;border:none;font-size:30px;color:var(--muted2);cursor:pointer;padding:0 3px}
+.fb-stars button.on{color:var(--gold)}
+#fbText{width:100%;box-sizing:border-box;min-height:96px;resize:vertical;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px;font-size:13px;font-family:inherit}
+.fb-actions{display:flex;gap:8px;margin-top:12px}
+.fb-actions button{flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:none;color:var(--muted)}
+.fb-actions button.primary{border-color:var(--gold);background:var(--gold);color:#111}
+.fb-actions button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -934,6 +958,44 @@ body{background:#07090f;}
 
 </div>
 <button id="toTop" onclick="$('scrollEl')?.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button id="fbBtn" onclick="openFeedback()">💬 의견·문의</button>
+<div id="fbModal" onclick="if(event.target===this) closeFeedback()">
+  <div class="fb-card">
+    <div class="fb-tabs">
+      <button type="button" id="fbTabFeedback" class="on" onclick="setFbTab('feedback')">의견 보내기</button>
+      <button type="button" id="fbTabBoard" onclick="setFbTab('board')">문의 게시판</button>
+    </div>
+    <div id="fbPaneBoard" style="display:none">
+      <div style="font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:8px">여기에 쓴 글은 <strong style="color:var(--down)">누구나 볼 수 있어요.</strong> 이름·연락처 같은 개인정보는 적지 말아주세요.</div>
+      <input id="qaNick" class="qa-input" maxlength="20" placeholder="닉네임 (선택)">
+      <input id="qaTitle" class="qa-input" maxlength="80" placeholder="제목">
+      <textarea id="qaBody" class="qa-input" maxlength="1000" placeholder="문의 내용"></textarea>
+      <div id="qaStatus" style="font-size:12px;text-align:center;min-height:16px"></div>
+      <div class="fb-actions" style="margin-top:4px">
+        <button type="button" onclick="closeFeedback()">닫기</button>
+        <button type="button" class="primary" id="qaSend" onclick="sendInquiry()">문의 올리기</button>
+      </div>
+      <div id="qaList" style="margin-top:16px"></div>
+    </div>
+    <div id="fbPaneFeedback">
+    <div style="font-size:16px;font-weight:700;text-align:center">써보니 어떠셨어요?</div>
+    <div class="fb-stars" id="fbStars">
+      <button type="button" onclick="setFbRating(1)" aria-label="1점">★</button>
+      <button type="button" onclick="setFbRating(2)" aria-label="2점">★</button>
+      <button type="button" onclick="setFbRating(3)" aria-label="3점">★</button>
+      <button type="button" onclick="setFbRating(4)" aria-label="4점">★</button>
+      <button type="button" onclick="setFbRating(5)" aria-label="5점">★</button>
+    </div>
+    <textarea id="fbText" maxlength="1000" placeholder="불편했던 점, 있었으면 하는 기능을 적어주세요"></textarea>
+    <div style="font-size:10px;color:var(--muted);margin-top:6px">이름·연락처 같은 개인정보는 적지 말아주세요.</div>
+    <div id="fbStatus" style="font-size:12px;text-align:center;margin-top:8px;min-height:16px"></div>
+    <div class="fb-actions">
+      <button type="button" onclick="closeFeedback()">닫기</button>
+      <button type="button" class="primary" id="fbSend" onclick="sendFeedback()">보내기</button>
+    </div>
+    </div>
+  </div>
+</div>
 <div class="overlay" id="sheetOverlay"></div>
 <div class="sheet" id="detailSheet">
   <div class="sheet-handle"></div>
@@ -1200,6 +1262,129 @@ function updateSliderUI() {
   if($('pbLoan'))    $('pbLoan').textContent     = fmt(state.maxLoan*10000)
   if($('pbMonthly')) $('pbMonthly').textContent = '월 '+Math.round(state.monthly/10000)+'만'
   if($('powerSub'))  $('powerSub').textContent  = `자산 ${fmtPower(state.asset*10000)} + 대출 ${fmtPower(state.maxLoan*10000)}`
+}
+
+/* ── 베타 피드백 (Supabase feedback 테이블에 저장, 쓰기만 허용) ── */
+const FEEDBACK_URL = PROXY.replace('/functions/v1/proxy', '/rest/v1/feedback')
+let _fbRating = 0, _fbCloseTimer = null
+function setFbRating(n) {
+  _fbRating = n
+  document.querySelectorAll('#fbStars button').forEach((b,i) => b.classList.toggle('on', i < n))
+}
+function openFeedback() {
+  clearTimeout(_fbCloseTimer)
+  if($('fbStatus')) $('fbStatus').textContent = ''
+  if($('fbModal')) $('fbModal').style.display = 'flex'
+}
+function closeFeedback() {
+  if($('fbModal')) $('fbModal').style.display = 'none'
+}
+async function sendFeedback() {
+  const status = $('fbStatus'), btn = $('fbSend')
+  const message = ($('fbText')?.value || '').trim()
+  const say = (text, color) => { status.textContent = text; status.style.color = color }
+  if(!_fbRating && !message) { say('별점이나 의견 중 하나는 남겨주세요', 'var(--down)'); return }
+  btn.disabled = true
+  say('보내는 중...', 'var(--muted)')
+  try {
+    const res = await fetch(FEEDBACK_URL, {
+      method: 'POST',
+      headers: { ...HDR, apikey: ANON, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        rating: _fbRating || null,
+        message,
+        page: document.querySelector('.page.active')?.id || '',
+        app_mode: appMode,
+        user_agent: navigator.userAgent.slice(0, 300),
+      }),
+    })
+    if(!res.ok) throw new Error(res.status)
+    $('fbText').value = ''
+    setFbRating(0)
+    say('고맙습니다! 잘 받았어요', 'var(--up)')
+    _fbCloseTimer = setTimeout(closeFeedback, 1200)
+  } catch(e) {
+    say('전송에 실패했어요. 잠시 후 다시 시도해주세요', 'var(--down)')
+  } finally {
+    btn.disabled = false
+  }
+}
+
+/* ── 문의 게시판 (공개 글, 답변은 운영자가 Supabase에서 입력) ── */
+const INQUIRY_URL = PROXY.replace('/functions/v1/proxy', '/rest/v1/inquiries')
+let _qaLastSent = 0
+
+function setFbTab(tab) {
+  const board = tab === 'board'
+  $('fbPaneBoard').style.display = board ? 'block' : 'none'
+  $('fbPaneFeedback').style.display = board ? 'none' : 'block'
+  $('fbTabBoard').classList.toggle('on', board)
+  $('fbTabFeedback').classList.toggle('on', !board)
+  if(board) loadInquiries()
+}
+
+// 사용자가 쓴 글은 반드시 textContent로만 넣음 (innerHTML 금지)
+function qaEl(cls, text) {
+  const el = document.createElement('div')
+  el.className = cls
+  if(text != null) el.textContent = text
+  return el
+}
+
+function renderInquiries(rows) {
+  const list = $('qaList'); if(!list) return
+  list.replaceChildren()
+  if(!rows.length) { list.appendChild(qaEl('qa-meta', '아직 올라온 문의가 없어요')); return }
+  rows.forEach(q => {
+    const item = qaEl('qa-item')
+    const date = new Date(q.created_at).toLocaleDateString('ko-KR', {month:'numeric', day:'numeric'})
+    item.appendChild(qaEl('qa-title', q.title))
+    item.appendChild(qaEl('qa-meta', `${q.nickname || '익명'} · ${date} · ${q.answer ? '답변완료' : '답변대기'}`))
+    const detail = qaEl('qa-detail', q.body)
+    if(q.answer) detail.appendChild(qaEl('qa-answer', '운영자 답변\n' + q.answer))
+    item.appendChild(detail)
+    item.addEventListener('click', () => item.classList.toggle('open'))
+    list.appendChild(item)
+  })
+}
+
+async function loadInquiries() {
+  const list = $('qaList'); if(!list) return
+  list.replaceChildren(qaEl('qa-meta', '불러오는 중...'))
+  try {
+    const res = await fetch(`${INQUIRY_URL}?select=id,created_at,nickname,title,body,answer&order=created_at.desc&limit=30`, {headers:{...HDR, apikey: ANON}})
+    if(!res.ok) throw new Error(res.status)
+    renderInquiries(await res.json())
+  } catch(e) {
+    list.replaceChildren(qaEl('qa-meta', '게시판을 불러오지 못했어요'))
+  }
+}
+
+async function sendInquiry() {
+  const status = $('qaStatus'), btn = $('qaSend')
+  const nickname = $('qaNick').value.trim(), title = $('qaTitle').value.trim(), body = $('qaBody').value.trim()
+  const say = (text, color) => { status.textContent = text; status.style.color = color }
+  if(!title || !body) { say('제목과 내용을 입력해주세요', 'var(--down)'); return }
+  if(Date.now() - _qaLastSent < 30000) { say('잠시 후 다시 올려주세요', 'var(--down)'); return }
+  btn.disabled = true
+  say('올리는 중...', 'var(--muted)')
+  try {
+    const res = await fetch(INQUIRY_URL, {
+      method: 'POST',
+      headers: { ...HDR, apikey: ANON, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ nickname, title, body }),
+    })
+    if(!res.ok) throw new Error(res.status)
+    _qaLastSent = Date.now()
+    $('qaTitle').value = ''
+    $('qaBody').value = ''
+    say('문의가 등록됐어요', 'var(--up)')
+    loadInquiries()
+  } catch(e) {
+    say('등록에 실패했어요. 잠시 후 다시 시도해주세요', 'var(--down)')
+  } finally {
+    btn.disabled = false
+  }
 }
 
 /* ── 네비 ── */
