@@ -275,7 +275,17 @@ body{background:#07090f;}
 @keyframes mapSlide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 
 /* 베타 피드백 */
-#fbBtn{position:fixed;bottom:132px;right:16px;z-index:99;padding:9px 13px;border-radius:999px;border:1px solid var(--gold);background:var(--bg2);color:var(--gold);font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+#fbBtn{position:fixed;bottom:132px;right:16px;z-index:99;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--border2);background:var(--bg3);font-size:16px;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+
+/* 간결 레이아웃 */
+.ob-hero{padding:6px 0 18px}
+.ob-icon,.ob-step-label,.purpose-card svg,.purpose-card>span,.purpose-card .p-sub{display:none}
+.purpose-card{padding:11px 8px}
+.purpose-card .p-title{margin-bottom:0}
+.ob-card{padding:15px}
+.ob-card-title{margin-bottom:11px}
+.more-toggle{width:100%;padding:12px;margin-bottom:12px;border-radius:12px;border:1px dashed var(--border2);background:none;color:var(--muted);font-size:12px;cursor:pointer}
+.disclaimer{font-size:10px;color:var(--muted2);line-height:1.6;text-align:center;margin:14px 4px 0}
 #fbModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:20px}
 .fb-card{width:100%;max-width:360px;max-height:85vh;overflow-y:auto;box-sizing:border-box;background:var(--card);border:1px solid var(--border2);border-radius:18px;padding:18px 20px}
 .fb-tabs{display:flex;gap:4px;background:var(--bg3);border-radius:10px;padding:3px;margin-bottom:14px}
@@ -362,7 +372,7 @@ textarea.qa-input{min-height:72px;resize:vertical}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
     </div>
     <div class="ob-title" id="heroTitle">지금 살까, 말까?</div>
-    <div class="ob-sub" id="heroSub">내 자본 상황에 맞는 단지를 추천하고<br>AI가 매수 타이밍을 분석해드려요</div>
+    <div class="ob-sub" id="heroSub">내 예산에 맞는 단지를 AI가 골라드려요</div>
   </div>
 
   <div class="ob-step-label" id="step1Label">STEP 1 · 매수 목적</div>
@@ -485,6 +495,8 @@ textarea.qa-input{min-height:72px;resize:vertical}
     </div>
   </div>
 
+  <button type="button" class="more-toggle" id="moreToggle" onclick="toggleMoreConds()" aria-expanded="false">상세 조건 더 넣기 (직장 · 가구 · 기간) ▾</button>
+  <div id="moreConds" style="display:none">
   <div class="ob-step-label">STEP 6 · 직장 위치</div>
   <div class="ob-card">
     <div class="ob-card-title"><span>🏢</span> 직장 위치 (통근 시간 반영)</div>
@@ -570,6 +582,8 @@ textarea.qa-input{min-height:72px;resize:vertical}
     </div>
   </div>
 
+  </div>
+
   <!-- AI 최적 단지 추천 (메인 CTA) -->
   <button id="aiRecommendBtn" onclick="runAiRecommend()" style="width:100%;padding:18px;border-radius:16px;border:none;background:linear-gradient(135deg,rgba(232,200,122,.25),rgba(232,200,122,.1));color:var(--gold);font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(232,200,122,.4);margin-bottom:10px">
     <span style="font-size:22px">✨</span> AI가 최적의 단지 1개 추천해줘
@@ -585,6 +599,7 @@ textarea.qa-input{min-height:72px;resize:vertical}
 
   <!-- 최근 추천 내역 -->
   <div id="aiRecentHistory" style="display:none;margin-top:8px"></div>
+  <p class="disclaimer">실거래 데이터 기반 참고용 정보이며, 매수·대출 판단의 책임은 이용자에게 있어요. 대출 가능 금액은 규제에 따라 다를 수 있으니 은행에서 확인하세요.</p>
 </div>
 </div>
 
@@ -663,6 +678,7 @@ textarea.qa-input{min-height:72px;resize:vertical}
 
   <!-- 목록 뷰 -->
   <div id="recList"></div>
+  <p class="disclaimer">참고용 정보예요. 대출 가능 여부와 금액은 은행에서 확인하세요.</p>
 
   <!-- 지도 뷰 -->
   <div id="recMap" style="display:none">
@@ -916,6 +932,7 @@ textarea.qa-input{min-height:72px;resize:vertical}
   </div>
 </div>
 </div>
+<div class="page" id="page-fav">
 <div class="fav-page">
   <div style="font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px">관심 단지</div>
   <div style="font-size:11px;color:var(--muted);margin-bottom:10px">즐겨찾기한 등록 아파트 · 2개 선택 후 비교 가능</div>
@@ -924,6 +941,7 @@ textarea.qa-input{min-height:72px;resize:vertical}
     <button onclick="openCompare()" id="compareBtn" style="padding:8px 16px;border-radius:8px;border:none;background:var(--gold);color:#111;font-size:12px;font-weight:700;cursor:pointer;opacity:.4" disabled>비교하기</button>
   </div>
   <div id="favList"></div>
+</div>
 </div>
 </div>
 
@@ -958,7 +976,7 @@ textarea.qa-input{min-height:72px;resize:vertical}
 
 </div>
 <button id="toTop" onclick="$('scrollEl')?.scrollTo({top:0,behavior:'smooth'})">↑</button>
-<button id="fbBtn" onclick="openFeedback()">💬 의견·문의</button>
+<button id="fbBtn" onclick="openFeedback()" aria-label="의견·문의" title="의견·문의">💬</button>
 <div id="fbModal" onclick="if(event.target===this) closeFeedback()">
   <div class="fb-card">
     <div class="fb-tabs">
@@ -1260,7 +1278,7 @@ function updateSliderUI() {
   if($('powerMain')) $('powerMain').textContent = fmtPower(state.power*10000)
   if($('pbAsset'))   $('pbAsset').textContent   = fmt(state.asset*10000)
   if($('pbLoan'))    $('pbLoan').textContent     = fmt(state.maxLoan*10000)
-  if($('pbMonthly')) $('pbMonthly').textContent = '월 '+Math.round(state.monthly/10000)+'만'
+  if($('pbMonthly')) $('pbMonthly').textContent = '월 '+Math.round(state.monthly)+'만'
   if($('powerSub'))  $('powerSub').textContent  = `자산 ${fmtPower(state.asset*10000)} + 대출 ${fmtPower(state.maxLoan*10000)}`
 }
 
@@ -1385,6 +1403,15 @@ async function sendInquiry() {
   } finally {
     btn.disabled = false
   }
+}
+
+/* ── 내조건 상세 조건 접기 ── */
+function toggleMoreConds() {
+  const box = $('moreConds'), btn = $('moreToggle')
+  const open = box.style.display === 'none'
+  box.style.display = open ? 'block' : 'none'
+  btn.setAttribute('aria-expanded', open)
+  btn.textContent = open ? '상세 조건 접기 ▴' : '상세 조건 더 넣기 (직장 · 가구 · 기간) ▾'
 }
 
 /* ── 네비 ── */
@@ -2885,8 +2912,8 @@ function setMode(mode) {
   const heroTitle = $('heroTitle'), heroSub = $('heroSub')
   if(heroTitle) heroTitle.textContent = isBuy ? '지금 살까, 말까?' : '지금 전세 들어갈까?'
   if(heroSub) heroSub.innerHTML = isBuy
-    ? '내 자본 상황에 맞는 단지를 추천하고<br>AI가 매수 타이밍을 분석해드려요'
-    : '내 예산 상황에 맞는 전세 단지를 추천하고<br>AI가 최적의 전세 매물을 분석해드려요'
+    ? '내 예산에 맞는 단지를 AI가 골라드려요'
+    : '내 예산에 맞는 전세 단지를 AI가 골라드려요'
   const step1Label = $('step1Label')
   if(step1Label) step1Label.textContent = isBuy ? 'STEP 1 · 매수 목적' : 'STEP 1 · 거주 목적'
   const purposeCardTitle = $('purposeCardTitle')
@@ -3212,46 +3239,30 @@ function renderCards(list) {
     const jsr=apt.jeonseRatio||0
     const sg=apt.sigungu||''
 
-    let capHtml=''
-    if(blocked){
-      capHtml=`<div style="padding:8px 10px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:8px;font-size:11px;color:var(--down)">⛔ 대출 불가 (다주택 투기과열) — 전액 자기자본 ${fmt(p)}</div>`
-    } else if(canBuy){
-      capHtml=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:5px">
-        <div style="background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.15);border-radius:8px;padding:6px;text-align:center"><div style="font-size:9px;color:var(--muted);margin-bottom:2px">대출</div><div style="font-size:11px;font-weight:700;color:var(--blue)">${fmt(loan)}</div></div>
-        <div style="background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.15);border-radius:8px;padding:6px;text-align:center"><div style="font-size:9px;color:var(--muted);margin-bottom:2px">월상환</div><div style="font-size:11px;font-weight:700;color:var(--gold)">${Math.round(mon/10000)}만</div></div>
-        <div style="background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.15);border-radius:8px;padding:6px;text-align:center"><div style="font-size:9px;color:var(--muted);margin-bottom:2px">자기자본</div><div style="font-size:11px;font-weight:700;color:var(--up)">${fmt(selfNeed)}</div></div>
-        <div style="background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.15);border-radius:8px;padding:6px;text-align:center"><div style="font-size:9px;color:var(--muted);margin-bottom:2px">전세가율</div><div style="font-size:11px;font-weight:700;color:${jsr>=60?'var(--up)':jsr>=40?'var(--gold)':'var(--muted)'}">${jsr>0?jsr+'%':'—'}</div></div>
-      </div>
-      <div style="font-size:11px;color:var(--up)">✓ 구매 가능</div>`
-    } else {
-      capHtml=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:5px">
-        <div style="background:var(--bg3);border-radius:8px;padding:6px;text-align:center"><div style="font-size:9px;color:var(--muted);margin-bottom:2px">대출 가능</div><div style="font-size:11px;font-weight:700;color:var(--blue)">${fmt(loan)}</div></div>
-        <div style="background:var(--bg3);border-radius:8px;padding:6px;text-align:center"><div style="font-size:9px;color:var(--muted);margin-bottom:2px">전세가율</div><div style="font-size:11px;font-weight:700;color:${jsr>=60?'var(--up)':jsr>=40?'var(--gold)':'var(--muted)'}">${jsr>0?jsr+'%':'—'}</div></div>
-      </div>
-      <div style="padding:7px 10px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:8px;font-size:11px;color:var(--down)">
-        ✗ 자기자본 <strong>${fmt(shortage)}</strong> 부족
-      </div>`
-    }
+    // 간결 카드: 가격 + 한 줄 상태. 상세 수치는 카드를 누르면 시트에서 확인
+    const capHtml = blocked
+      ? `<span style="color:var(--down)">⛔ 대출 불가 · 전액 자기자본 필요</span>`
+      : canBuy
+        ? `<span style="color:var(--up)">✓ 구매 가능</span> · 자기자본 ${fmt(selfNeed)} · 월 ${Math.round(mon/10000)}만`
+        : `<span style="color:var(--down)">✗ 자기자본 ${fmt(shortage)} 부족</span>`
 
     const card=document.createElement('div')
     card.className=`rec-card${score>=80?' top':''}`
     card.innerHTML=`
-      <div class="rec-card-header">
+      <div class="rec-card-header" style="margin-bottom:8px">
         <div>
           <div class="rc-name">${apt.name}</div>
           <div class="rc-loc">${apt.dong||''} · ${pyeong}평(${Math.round(apt.area||0)}㎡)${apt.built?' · '+apt.built+'년':''}</div>
         </div>
         <div class="rc-score">
-          <span class="score-badge ${canBuy?'score-buy':blocked?'score-wait':'score-neutral'}">${blocked?'⛔대출불가':canBuy?'✦구매가능':'△자본부족'}</span>
-          <div class="score-num" style="color:${canBuy?'var(--up)':blocked?'var(--down)':'var(--muted)'}">${score}</div>
+          <div class="score-num" style="color:${canBuy?'var(--up)':blocked?'var(--down)':'var(--muted)'}">${score}<span style="font-size:10px">점</span></div>
         </div>
       </div>
-      <div class="rc-stats">
-        <div class="rcs"><div class="rcs-label">평균 실거래가</div><div class="rcs-val" style="color:var(--gold)">${fmt(p)}</div></div>
-        <div class="rcs"><div class="rcs-label">최저~최고</div><div class="rcs-val" style="font-size:10px">${fmt(apt.minPrice)}~${fmt(apt.maxPrice)}</div></div>
-        <div class="rcs"><div class="rcs-label">거래 ${apt.count}건</div><div class="rcs-val">${apt.trades?.[0]?.date||'—'}</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px">
+        <div style="font-size:19px;font-weight:700;color:var(--gold)">${fmt(p)}</div>
+        <div style="font-size:11px;color:var(--muted)">거래 ${apt.count}건${jsr>0?' · 전세가율 '+jsr+'%':''}</div>
       </div>
-      <div style="padding-top:10px;border-top:1px solid var(--border)">${capHtml}</div>`
+      <div style="padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)">${capHtml}</div>`
     card.addEventListener('click',()=>openSheet(apt))
     lw.appendChild(card)
   })
