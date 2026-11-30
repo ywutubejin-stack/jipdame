@@ -407,6 +407,9 @@ textarea.qa-input{min-height:72px;resize:vertical}
         <div class="p-sub">현재 1채 보유</div>
       </div>
     </div>
+    <label id="firstTimeRow" style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--muted);cursor:pointer">
+      <input type="checkbox" id="firstTimeChk"> 생애최초 주택 구입이에요
+    </label>
   </div>
 
   <div class="ob-step-label">STEP 3 · 내 자본 상황</div>
@@ -443,6 +446,7 @@ textarea.qa-input{min-height:72px;resize:vertical}
       <div class="pb-item"><div class="pb-label">대출 가능</div><div class="pb-val" style="color:var(--blue)" id="pbLoan">—</div></div>
       <div class="pb-item"><div class="pb-label">월 상환액</div><div class="pb-val" style="color:var(--muted)" id="pbMonthly">—</div></div>
     </div>
+    <div id="powerNote" style="font-size:10px;color:var(--muted);margin-top:10px;line-height:1.5"></div>
   </div>
   </div>
 
@@ -1195,6 +1199,7 @@ function loadUserState() {
       commuteTime: saved.commuteTime || 60,
       holdYears: saved.holdYears != null ? saved.holdYears : 5,
       houseCount: saved.houseCount || 0,
+      firstTime: !!saved.firstTime,
       asset: saved.asset || 30000,
       income: saved.income || 6000,
       rate: saved.rate || 3.6,
@@ -1206,7 +1211,7 @@ function loadUserState() {
   } catch(e) { return { purpose:'live', houseCount:0, asset:30000, income:6000, rate:3.6, power:0, maxLoan:0, monthly:0, regions:['서울'], sizes:['30'], favorites:[] } }
 }
 function saveUserState() {
-  try { localStorage.setItem('jipdame_state', JSON.stringify({ purpose:state.purpose, houseCount:state.houseCount, asset:state.asset, income:state.income, rate:state.rate, regions:state.regions, sizes:state.sizes, appMode:appMode, rentBudget:state.rentBudget, household:state.household, workplace:state.workplace, commuteTime:state.commuteTime, holdYears:state.holdYears })) } catch(e) {}
+  try { localStorage.setItem('jipdame_state', JSON.stringify({ purpose:state.purpose, houseCount:state.houseCount, firstTime:state.firstTime,asset:state.asset, income:state.income, rate:state.rate, regions:state.regions, sizes:state.sizes, appMode:appMode, rentBudget:state.rentBudget, household:state.household, workplace:state.workplace, commuteTime:state.commuteTime, holdYears:state.holdYears })) } catch(e) {}
 }
 const state = loadUserState()
 
@@ -1220,16 +1225,8 @@ function calcAptScore(apt) {
   const count    = apt.count || 0
   const jsr      = apt.jeonseRatio || 0
   const sg       = apt.sigungu || apt.dong || ''
-  const r2=3.6/100/12, n2=30*12
-  const h        = state.houseCount || 0
-  const superSpec= ['강남구','서초구','송파구','용산구'].some(z=>sg.includes(z))
   const isSeoul  = sg.includes('서울')
-  const ltvR     = superSpec?(h===0?.5:h===1?.3:0):isSeoul?(h===0?.7:h===1?.6:.5):.7
-  const ltvL     = price<=900000000?price*ltvR:900000000*ltvR+(price-900000000)*Math.max(ltvR-.1,0)
-  const dsrL     = (state.income*10000)/12*.4/(r2*(1+r2)**n2/((1+r2)**n2-1))
-  const loan     = Math.min(ltvL, dsrL)
-  const power    = state.asset*10000 + loan
-  const canBuy   = !(superSpec&&h>=2) && power >= price
+  const info     = loanInfo(price, aptZone(apt))
 
   let score = 50
   if(maxPrice > minPrice*1.05) score += 12; else score += 5
@@ -1242,7 +1239,7 @@ function calcAptScore(apt) {
 
   // 예산 적합도 — 살 수 없으면 큰 페널티
   if(price > 0) {
-    const shortfall = power - price
+    const shortfall = -info.shortage
     if(shortfall >= 0) {
       score += 10 // 구매 가능
     } else {
@@ -1253,16 +1250,70 @@ function calcAptScore(apt) {
       else score -= 35                   // 50% 초과 부족
     }
   }
-  if(!canBuy && superSpec && h>=2) score -= 10 // 규제 지역 주택수 초과
+  if(info.blocked) score -= 10 // 대출 불가
   return Math.min(Math.max(score, 20), 95)
 }
 
-/* ── 구매력 계산 ── */
+/* ── 대출 규칙 (모든 화면이 이 함수만 사용) ──
+   규제가 바뀌면 여기만 고치면 됨. 2025년 6·27 / 10·15 대책 기준으로 단순화한 값 */
+// 경기 규제지역 12곳: 과천, 광명, 수원 장안·팔달·영통, 성남 수정·중원·분당, 안양 동안, 용인 수지, 의왕, 하남
+const REGULATED_GG = ['41290','41210','41111','41115','41117','41131','41133','41135','41173','41465','41430','41450']
+const ZONE_LABEL = { regulated:'규제지역', capital:'수도권', local:'지방' }
+
+function aptZone(apt) {
+  const code = String(apt?.sggCd || ''), sg = apt?.sigungu || ''
+  if(code.startsWith('11') || sg.includes('서울') || REGULATED_GG.includes(code)) return 'regulated'
+  if(code.startsWith('41') || code.startsWith('28') || /경기|인천/.test(sg)) return 'capital'
+  if(code || /부산|대구|대전|울산|광주|세종|강원/.test(sg)) return 'local'
+  return 'regulated' // 지역을 알 수 없으면 가장 보수적으로
+}
+// 선택한 관심 지역 중 가장 엄격한 기준
+function userZone() {
+  const rs = state.regions?.length ? state.regions : ['서울']
+  if(rs.includes('서울')) return 'regulated'
+  return rs.some(r => r === '경기' || r === '인천') ? 'capital' : 'local'
+}
+function monthlyFactor(annualRate) {
+  const r = annualRate/100/12, n = 360
+  return r > 0 ? r*(1+r)**n/((1+r)**n-1) : 1/n
+}
+function loanTerms(zone) {
+  const h = state.houseCount || 0, capital = zone !== 'local'
+  let ltv
+  if(capital && h >= 1) ltv = 0                                   // 수도권 추가 구입은 대출 불가
+  else if(zone === 'regulated') ltv = state.firstTime ? 0.7 : 0.4
+  else if(zone === 'capital') ltv = 0.7
+  else ltv = h === 0 ? 0.7 : 0.6
+  return { ltv, capital, stress: capital ? 3 : 0.75 }              // 스트레스 금리(%p)는 한도 계산에만 가산
+}
+function loanInfo(price, zone) {
+  const { ltv, capital, stress } = loanTerms(zone)
+  const cap = !capital ? Infinity : price <= 1500000000 ? 600000000 : price <= 2500000000 ? 400000000 : 200000000
+  const dsr = (state.income*10000)/12*0.4 / monthlyFactor(state.rate + stress)
+  const loan = Math.max(0, Math.min(price*ltv, cap, dsr))
+  const monthly = loan * monthlyFactor(state.rate)
+  const selfNeed = price - loan
+  const shortage = selfNeed - state.asset*10000
+  const canBuy = shortage <= 0
+  return { zone, ltv, cap, stress, loan, monthly, selfNeed, shortage, canBuy, blocked: ltv === 0 && !canBuy }
+}
+// 살 수 있는 가장 비싼 집값(원)
+function maxAffordablePrice(zone) {
+  const asset = state.asset*10000
+  const { stress } = loanTerms(zone)
+  const dsr = (state.income*10000)/12*0.4 / monthlyFactor(state.rate + stress)
+  for(let p = Math.ceil((asset + dsr)/1000000)*1000000; p > asset; p -= 1000000) {
+    if(loanInfo(p, zone).canBuy) return p
+  }
+  return asset
+}
+
+/* ── 구매력 계산 (단위: 만원) ── */
 function calcPower() {
-  const r = state.rate/100/12, n = 30*12
-  state.maxLoan = r > 0 ? (state.income/12*.4)/(r*(1+r)**n/((1+r)**n-1)) : 0
-  state.power   = state.asset + state.maxLoan
-  state.monthly = state.maxLoan > 0 ? state.maxLoan*r*(1+r)**n/((1+r)**n-1) : 0
+  const price = maxAffordablePrice(userZone())
+  state.power   = Math.round(price/10000)
+  state.maxLoan = Math.max(0, state.power - state.asset)
+  state.monthly = state.maxLoan * monthlyFactor(state.rate)
 }
 
 /* ── 슬라이더 업데이트 ── */
@@ -1280,6 +1331,11 @@ function updateSliderUI() {
   if($('pbLoan'))    $('pbLoan').textContent     = fmt(state.maxLoan*10000)
   if($('pbMonthly')) $('pbMonthly').textContent = '월 '+Math.round(state.monthly)+'만'
   if($('powerSub'))  $('powerSub').textContent  = `자산 ${fmtPower(state.asset*10000)} + 대출 ${fmtPower(state.maxLoan*10000)}`
+  const zone = userZone(), t = loanTerms(zone)
+  if($('firstTimeRow')) $('firstTimeRow').style.display = state.houseCount ? 'none' : 'flex'
+  if($('powerNote')) $('powerNote').textContent = t.ltv === 0
+    ? '수도권에서 집이 있으면 추가 구입 대출이 안 돼요'
+    : `${ZONE_LABEL[zone]} 기준 · 집값의 ${Math.round(t.ltv*100)}%까지${t.capital ? ' · 총액 최대 6억' : ''} · 스트레스 금리 +${t.stress}%p`
 }
 
 /* ── 베타 피드백 (Supabase feedback 테이블에 저장, 쓰기만 허용) ── */
@@ -1762,41 +1818,20 @@ function openSheet(apt, showFavBtn=true) {
 function calcLoanForSheet(apt) {
   const price  = apt.avgPrice || apt.price || 0
   const income = state.income * 10000
-  const h      = state.houseCount
-  const sg     = apt.sigungu || apt.dong || ''
-
-  // 지역 판단
-  const superSpec = ['강남구','서초구','송파구','용산구'].some(z=>sg.includes(z))
-  const isSeoul   = sg.includes('서울')
-  const ltv = superSpec ? (h===0?.5:h===1?.3:0)
-             : isSeoul  ? (h===0?.7:h===1?.6:.5)
-             :              (h===0?.7:h===1?.6:.5)
-  const blocked = superSpec && h >= 2
-  const zoneLabel = superSpec?'🔴 투기과열':isSeoul?'🟡 조정대상':'🟢 일반지역'
-
-  const r = 3.6/100/12, n = 30*12
-  const NINE = 900000000
-  const ltvLoan = blocked ? 0
-    : price <= NINE ? price*ltv
-    : NINE*ltv + (price-NINE)*Math.max(ltv-.1,0)
-  const dsrLoan = income/12*.4/(r*(1+r)**n/((1+r)**n-1))
-  const loan    = Math.min(ltvLoan, dsrLoan)
-  const mon     = loan>0 ? loan*r*(1+r)**n/((1+r)**n-1) : 0
-  const selfNeed= price - loan
+  const { zone, ltv, cap, stress, loan, monthly: mon, selfNeed, canBuy, blocked } = loanInfo(price, aptZone(apt))
   const asset   = state.asset * 10000
-  const canBuy  = !blocked && selfNeed <= asset
   const dsrPct  = income>0&&loan>0 ? Math.round(mon/(income/12)*100) : 0
 
   const lw = $('dtLoanWrap')
   if(!lw) return
 
   if(blocked) {
-    lw.innerHTML=`<div style="padding:12px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:10px;font-size:12px;color:var(--down)">⛔ 대출 불가 — 다주택자 투기과열지구<br><span style="color:var(--muted)">전액 자기자본 필요 · ${fmt(price)}</span></div>`
+    lw.innerHTML=`<div style="padding:12px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:10px;font-size:12px;color:var(--down)">⛔ 대출 불가 — 수도권 추가 구입<br><span style="color:var(--muted)">전액 자기자본 필요 · ${fmt(price)}</span></div>`
     return
   }
 
   lw.innerHTML=`
-    <div style="background:var(--bg3);border-radius:10px;padding:12px;margin-bottom:8px;font-size:11px;color:var(--muted)">${zoneLabel} · LTV ${ltv*100}% · DSR 40%${price>NINE?' · 9억 초과분 추가 제한':''}</div>
+    <div style="background:var(--bg3);border-radius:10px;padding:12px;margin-bottom:8px;font-size:11px;color:var(--muted)">${ZONE_LABEL[zone]} · 담보 ${Math.round(ltv*100)}%${cap!==Infinity?' · 총액 '+(cap/100000000)+'억 한도':''} · DSR 40% (스트레스 +${stress}%p)</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
       <div style="background:var(--bg3);border-radius:10px;padding:12px">
         <div style="font-size:10px;color:var(--muted);margin-bottom:4px">대출 가능</div>
@@ -1892,17 +1927,9 @@ function runAiAnalysis(apt) {
   else if(good.some(z=>sg.includes(z))){reasons.push({icon:'📍',text:'선호 입지',good:true})}
 
   // 6. 예산
-  const asset=state.asset*10000
-  const income=state.income*10000
-  const r2=3.6/100/12,n2=30*12
-  const ltvR=['강남구','서초구','송파구','용산구'].some(z=>sg.includes(z))
-    ?(state.houseCount===0?.5:.3):sg.includes('서울')?(state.houseCount===0?.7:.6):.7
-  const ltvL=price<=900000000?price*ltvR:900000000*ltvR+(price-900000000)*Math.max(ltvR-.1,0)
-  const dsrL=income/12*.4/(r2*(1+r2)**n2/((1+r2)**n2-1))
-  const loan2=Math.min(ltvL,dsrL)
-  const power=asset+loan2
-  if(power>=price){reasons.push({icon:'💰',text:`총 구매력 ${fmtPower(power)}으로 구매 가능`,good:true})}
-  else{reasons.push({icon:'💰',text:`구매력 ${fmtPower(Math.abs(power-price))} 부족`,good:false})}
+  const budgetInfo=loanInfo(price, aptZone(apt))
+  if(budgetInfo.canBuy){reasons.push({icon:'💰',text:`대출 ${fmtPower(budgetInfo.loan)} 포함 구매 가능`,good:true})}
+  else{reasons.push({icon:'💰',text:`자기자본 ${fmtPower(budgetInfo.shortage)} 부족`,good:false})}
 
   const verdict=score>=80?'✦ 매수 추천':score>=65?'◈ 조건부 추천':score>=50?'△ 관망':'✕ 매수 비추'
   const vColor=score>=80?'var(--up)':score>=65?'var(--gold)':score>=50?'var(--muted)':'var(--down)'
@@ -2510,7 +2537,7 @@ async function runAiRecommend() {
     const power = state.power * 10000
     const householdMap = {single:'1인 가구', couple:'신혼/부부', dual:'맞벌이', family:'자녀 있는 가족'}
     const holdMap = {'3':'3년 (단기 투자)', '5':'5년 (중기)', '10':'10년 (장기)', '0':'무기한 (실거주)'}
-    const sizeMap = {'10':'10평대(~40㎡)','20':'20평대(40~66㎡)','30':'30평대(66~100㎡)','40':'40평대(100~130㎡)','50':'50평대+(130㎡~)','all':'무관'}
+    const sizeMap = {'10':'10평대(~49㎡)','20':'20평대(49~73㎡)','30':'30평대(73~98㎡)','40':'40평대(98~124㎡)','50':'50평대+(124㎡~)','all':'무관'}
 
     // ─ 1. 후보 단지 수집 ─
     setStatus('실거래 데이터 수집 중...')
@@ -2521,7 +2548,7 @@ async function runAiRecommend() {
       // 현재 선택된 지역 코드로 필터링 (이전 지역 캐시 오염 방지)
       const validCodes = new Set((state.regions||['서울']).flatMap(r => (REGION_CODES[r]||'').split(',').map(c=>c.trim()).filter(Boolean)))
       candidateApts = allAptData.filter(a => {
-        if(!a._canBuy || (a.avgPrice||0) > power * 1.1) return false
+        if(!loanInfo(a.avgPrice||0, aptZone(a)).canBuy) return false // 지금 조건으로 다시 계산
         if(validCodes.size > 0 && a.sggCd && !validCodes.has(a.sggCd)) return false
         return true
       })
@@ -2542,7 +2569,7 @@ async function runAiRecommend() {
       candidateApts = allData.map(a => ({
         ...a,
         _score: calcAptScore(a),
-        _canBuy: (a.avgPrice||0) <= power * 1.1
+        _canBuy: loanInfo(a.avgPrice||0, aptZone(a)).canBuy
       })).filter(a => a._canBuy)
     }
 
@@ -2579,7 +2606,7 @@ async function runAiRecommend() {
       const sizeLabel = (sizes.length && !sizes.includes('all')) ? sizes.map(s=>sizeMap[s]||s).join('·') : ''
       const cheapest = [...sizeFiltered].filter(a=>a.avgPrice>0).sort((a,b)=>a.avgPrice-b.avgPrice)[0]
       if(!cheapest) throw new Error(`${sizeLabel ? sizeLabel+' ' : ''}조건에 맞는 단지 데이터가 없어요. 지역이나 평형을 변경해보세요.`)
-      const shortfall = cheapest.avgPrice - power
+      const shortfall = loanInfo(cheapest.avgPrice, aptZone(cheapest)).shortage
       if(shortfall > 0) {
         throw new Error(`현재 구매력(${(power/100000000).toFixed(1)}억)으로는 ${sizeLabel ? sizeLabel+' ' : ''}단지가 부족해요. 가장 저렴한 단지(${cheapest.name}, ${toPyeong(cheapest.area)}평)가 ${(cheapest.avgPrice/100000000).toFixed(1)}억으로, ${(shortfall/100000000).toFixed(1)}억 더 필요해요.`)
       } else {
@@ -2662,7 +2689,7 @@ async function runAiRecommend() {
       const priceMax = a.maxPrice || price
       const priceTrend = priceMax > priceMin * 1.05 ? '상승' : priceMax < priceMin * 0.95 ? '하락' : '보합'
       const commute = commuteMap[a.name]
-      const loan = Math.round((power - price) < 0 ? Math.abs(power - price) / 100000000 * 10 / 10 : 0)
+      const fin = loanInfo(price, aptZone(a))
       return {
         name: a.name,
         sigungu: a.sigungu || a.dong,
@@ -2676,7 +2703,7 @@ async function runAiRecommend() {
         trend: priceTrend,
         score: a._score || 0,
         commute: commute || '미측정',
-        shortage: loan > 0 ? loan + '억 부족' : '구매가능',
+        shortage: fin.canBuy ? `구매가능(대출 ${(fin.loan/100000000).toFixed(1)}억, 자기자본 ${(fin.selfNeed/100000000).toFixed(1)}억)` : (fin.shortage/100000000).toFixed(1)+'억 부족',
         edu: eduMap[a.name] || null,
       }
     })
@@ -2703,9 +2730,10 @@ ${(() => { try { const h = JSON.parse(localStorage.getItem('jipdame_ai_history')
 중요: 제공된 데이터에 없는 사실(지하철역명, 개발 호재 등)을 지어내지 마세요. 확실하지 않으면 "확인 필요"라고 명시하세요. 학군/학교 관련해서는 후보 단지 데이터에 포함된 "가장 가까운 초등학교/중학교", "학원가 밀집도" 정보만 사용하세요. 이 데이터가 없는 단지는 학군을 언급하지 마세요. 학교 이름이나 거리, 학원 개수 외의 학군 품질(좋다/나쁘다/명문 등)은 절대 평가하지 마세요.
 
 ## 사용자 재무 조건
-- 총 구매력: ${(power/100000000).toFixed(1)}억원 (자산 ${(state.asset/10000).toFixed(1)}억 + 최대대출)
+- 보유 자산: ${(state.asset/10000).toFixed(1)}억 | 구매 가능 집값(선택 지역 기준): 약 ${(power/100000000).toFixed(1)}억
+- 대출 규제: 규제지역·집값에 따라 한도가 다름. 후보별 "자금 상황" 수치를 그대로 인용할 것
 - 연 소득: ${(state.income/100).toFixed(0)}만원 | 금리: ${state.rate}%
-- 주택 보유: ${state.houseCount === 0 ? '무주택 (LTV 70% 적용)' : state.houseCount + '주택 보유'}
+- 주택 보유: ${state.houseCount === 0 ? (state.firstTime ? '무주택 (생애최초)' : '무주택') : state.houseCount + '주택 보유'}
 - 매수 목적: ${state.purpose === 'live' ? '실거주' : '투자'}
 
 ## 생활 조건
@@ -2724,12 +2752,12 @@ ${aptAnalysis.map((a,i) => `${i+1}. ${a.name} (${a.sigungu})
 
 ## 분석 요청
 위 데이터를 바탕으로:
-1. 최적 단지 1개 선정 (반드시 평균가 ${(power/100000000).toFixed(1)}억 이하)
+1. 최적 단지 1개 선정 (후보는 모두 대출 규제를 반영해 구매 가능한 단지)
    ${state.household === 'family' ? '★ 자녀 있는 가족 최우선 기준: 초등학교가 가장 가까운 단지 우선 선정. 학교 데이터가 있는 단지 중에서 선택하고, 초등학교 거리를 이유 1번에 반드시 명시' : ''}
    ${state.household === 'couple' ? '★ 신혼/부부 기준: 향후 자녀 계획을 위해 초등학교 거리도 고려' : ''}
 2. 추천 이유 3가지 — 각 이유마다 반드시 위 수치를 구체적으로 인용할 것
    - 통근 시간이 측정된 경우: "종각역까지 대중교통 XX분으로 허용 시간(YY분) 이내" 처럼 정확한 분 수 명시
-   - 가격: "평균 매매가 X.X억으로 구매력 Y.Y억 대비 Z억 여유" 처럼 구체적 수치
+   - 가격: "평균 매매가 X.X억으로 대출 Y.Y억, 자기자본 Z.Z억 필요" 처럼 구체적 수치
    - 전세가율/갭: "전세가율 X%, 갭 Y억" 처럼 수치 인용
    - "우수한 접근성", "안정적인 입지" 같은 모호한 표현 금지
 3. 매수 타이밍: 금리/전세가율/거래량 데이터 근거로 판단
@@ -3426,21 +3454,7 @@ function processRecData(rawApts) {
       return true
     }).map(apt => {
       // 대출 계산 결과를 apt에 캐시
-      const p=apt.avgPrice||0
-      const sg=apt.sigungu||apt.dong||''
-      const h=state.houseCount
-      const superSpec=['강남구','서초구','송파구','용산구'].some(z=>sg.includes(z))
-      const isSeoul=sg.includes('서울')
-      const ltv=superSpec?(h===0?.5:h===1?.3:0):isSeoul?(h===0?.7:h===1?.6:.5):(h===0?.7:h===1?.6:.5)
-      const blocked=superSpec&&h>=2
-      const r=3.6/100/12,n=30*12
-      const ltvL=blocked?0:p<=900000000?p*ltv:900000000*ltv+(p-900000000)*Math.max(ltv-.1,0)
-      const dsrL=(state.income*10000)/12*.4/(r*(1+r)**n/((1+r)**n-1))
-      const loan=Math.min(ltvL,dsrL)
-      const mon=loan>0?loan*r*(1+r)**n/((1+r)**n-1):0
-      const selfNeed=p-loan
-      const shortage=selfNeed-state.asset*10000
-      const canBuy=!blocked&&shortage<=0
+      const { loan, monthly: mon, selfNeed, shortage, canBuy, blocked } = loanInfo(apt.avgPrice||0, aptZone(apt))
       const score = calcAptScore(apt)
       return { ...apt, _loan:loan, _monthly:mon, _selfNeed:selfNeed, _shortage:shortage, _canBuy:canBuy, _blocked:blocked, _score:score }
     })
@@ -4383,19 +4397,7 @@ async function _doRenderMapView() {
   }
 
   let data = res.data.map(a=>{
-    const p = a.avgPrice||0
-    const sg = a.sigungu||a.dong||''
-    const h = state.houseCount
-    const superSpec = ['강남구','서초구','송파구','용산구'].some(z=>sg.includes(z))
-    const isSeoul = sg.includes('서울')
-    const ltv = superSpec?(h===0?.5:h===1?.3:0):isSeoul?(h===0?.7:h===1?.6:.5):(h===0?.7:h===1?.6:.5)
-    const blocked = superSpec&&h>=2
-    const r=state.rate/100/12, n=30*12
-    const ltvL = blocked?0:p<=900000000?p*ltv:900000000*ltv+(p-900000000)*Math.max(ltv-.1,0)
-    const dsrL = (state.income*10000)/12*.4/(r*(1+r)**n/((1+r)**n-1))
-    const loan = Math.min(ltvL,dsrL)
-    const selfNeed = p-loan
-    const canBuy = !blocked && selfNeed<=state.asset*10000
+    const { canBuy, blocked } = loanInfo(a.avgPrice||0, aptZone(a))
     return {...a, _score:calcAptScore(a), _canBuy:canBuy, _blocked:blocked}
   })
   if(sizeFilter && sizeRangesMap[sizeFilter]) { const [mn,mx]=sizeRangesMap[sizeFilter]; data=data.filter(a=>(a.area||0)>=mn&&(a.area||0)<mx) }
@@ -4630,11 +4632,16 @@ function initChips() {
       this.classList.add('on'); state.houseCount=parseInt(this.dataset.h); updateSliderUI()
     })
   })
+  // 저장된 주택 수 · 생애최초 선택 복원
+  document.querySelectorAll('[data-h]').forEach(c=>c.classList.toggle('on', parseInt(c.dataset.h)===state.houseCount))
+  const ft = $('firstTimeChk')
+  if(ft) { ft.checked = !!state.firstTime; ft.addEventListener('change', ()=>{ state.firstTime = ft.checked; updateSliderUI() }) }
   document.querySelectorAll('#regionChips button').forEach(btn=>{
     btn.addEventListener('click',function(){
       this.classList.toggle('on')
       state.regions=[...document.querySelectorAll('#regionChips .on')].map(b=>b.dataset.r)
       if(!state.regions.length){this.classList.add('on');state.regions=[this.dataset.r]}
+      updateSliderUI() // 지역에 따라 대출 기준이 달라짐
     })
   })
   document.querySelectorAll('#sizeChips button').forEach(btn=>{
