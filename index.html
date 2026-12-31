@@ -712,7 +712,7 @@ textarea.qa-input{min-height:72px;resize:vertical}
 <div class="page" id="page-mkt">
 <div class="mkt-page">
   <div style="font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px">시장 현황</div>
-  <div style="font-size:11px;color:var(--muted);margin-bottom:12px">전국 실거래가 데이터 · 실시간 연동 · <span id="mktDataDate" style="color:var(--gold)"></span></div>
+  <div style="font-size:11px;color:var(--muted);margin-bottom:12px">국토교통부 실거래가 신고 자료 · <span id="mktDataDate" style="color:var(--gold)">조회 기간 확인 중</span></div>
 
   <!-- 지역 선택 -->
   <div style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;mask-image:linear-gradient(to right, black calc(100% - 24px), transparent 100%);-webkit-mask-image:linear-gradient(to right, black calc(100% - 24px), transparent 100%)">
@@ -2017,8 +2017,26 @@ function closeSheet() {
 
 /* ── 즐겨찾기 ── */
 try { state.favorites = JSON.parse(localStorage.getItem('jipdame_favs')||'[]') } catch(e){}
+// 단지 식별자는 지역 코드+동+단지명 복합 키 (동명 단지 충돌 방지)
+function favKey(apt) { return `${apt?.sggCd||apt?.sigungu||''}|${apt?.dong||''}|${apt?.name||''}` }
+state.favorites = (state.favorites||[]).reduce((acc,f)=>{
+  const item = {...f, key:favKey(f), savedPrice:f.savedPrice||f.avgPrice||0}
+  const dup = acc.find(x=>favKey(x)===favKey(item) || (x.name===item.name && (x.dong||'')===(item.dong||'') && (!x.sggCd || !item.sggCd)))
+  if(dup) { if(!dup.sggCd && item.sggCd) { dup.sggCd=item.sggCd; dup.key=favKey(dup) } if(!dup.savedPrice) dup.savedPrice=item.savedPrice }
+  else acc.push(item)
+  return acc
+},[])
+function todayStr() { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` }
+// sggCd 없이 저장된 기존 항목은 이름+동으로 같은 단지로 본다
+function sameFav(a,b) { return favKey(a)===favKey(b) || (a?.name && a.name===b?.name && (a.dong||'')===(b.dong||'') && (!a.sggCd || !b.sggCd)) }
 function saveFavs() { try{localStorage.setItem('jipdame_favs',JSON.stringify(state.favorites))}catch(e){} }
-function isFav() { return curApt && state.favorites.some(f=>f.name===curApt.name) }
+saveFavs()
+function isFav() {
+  if(!curApt) return false
+  const found = state.favorites.find(f=>sameFav(f,curApt))
+  if(found && !found.sggCd && curApt.sggCd) { const oldKey=favKey(found); found.sggCd = curApt.sggCd; found.key = favKey(found); compareSelected = compareSelected.map(k=>k===oldKey?found.key:k); saveFavs() }
+  return !!found
+}
 
 function showToast(msg, type='info') {
   let t = $('toastEl')
@@ -2037,10 +2055,10 @@ function showToast(msg, type='info') {
 }
 let compareSelected = []
 
-function toggleCompare(name) {
-  const idx = compareSelected.indexOf(name)
+function toggleCompare(key) {
+  const idx = compareSelected.indexOf(key)
   if(idx >= 0) compareSelected.splice(idx, 1)
-  else if(compareSelected.length < 2) compareSelected.push(name)
+  else if(compareSelected.length < 2) compareSelected.push(key)
   else { showToast('최대 2개까지 선택 가능해요'); return }
   updateCompareBar()
   renderFavs()
@@ -2059,7 +2077,7 @@ function updateCompareBar() {
 
 function openCompare() {
   if(compareSelected.length < 2) return
-  const apts = compareSelected.map(n => state.favorites.find(f => f.name === n)).filter(Boolean)
+  const apts = compareSelected.map(k => state.favorites.find(f => favKey(f) === k)).filter(Boolean)
   if(apts.length < 2) return
   const [a, b] = apts
   const rows = [
@@ -3026,11 +3044,12 @@ function showOnboardingIfNew() {
   } catch(e) {}
 }
 
-function updateMktDataDate() {
+function updateMktDataDate(ymFrom, ymTo) {
   const el = $('mktDataDate')
   if(!el) return
-  const now = new Date()
-  el.textContent = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')} 기준`
+  const fmtYm = ym => ym && ym.length===6 ? `${ym.slice(0,4)}.${ym.slice(4,6)}` : ''
+  const from = fmtYm(ymFrom), to = fmtYm(ymTo)
+  el.textContent = from && to ? (from===to ? `${from} 계약분` : `${from}~${to} 계약분`) : '계약월 기준 자료'
 }
 
 function shareApt() {
@@ -3051,13 +3070,14 @@ function updateFavBtn() {
 }
 function toggleFav() {
   if(!curApt) return
-  if(isFav()) state.favorites = state.favorites.filter(f=>f.name!==curApt.name)
+  if(isFav()) state.favorites = state.favorites.filter(f=>!sameFav(f,curApt))
   else {
     // 저장 시 현재 가격과 날짜 기록
     state.favorites.push({
       ...curApt,
+      key: favKey(curApt),
       savedPrice: curApt.avgPrice || curApt.price || 0,
-      savedDate: new Date().toISOString().slice(0,10)
+      savedDate: todayStr()
     })
   }
   saveFavs(); updateFavBtn()
@@ -3065,40 +3085,87 @@ function toggleFav() {
   showToast(isFavNow ? '⭐ 관심단지에 추가됐어요' : '관심단지에서 삭제됐어요', isFavNow ? 'success' : 'info')
   if(document.getElementById('page-fav')?.classList.contains('active')) renderFavs()
 }
-function removeFav(name) {
-  state.favorites = state.favorites.filter(f => f.name !== name)
+function removeFav(key) {
+  state.favorites = state.favorites.filter(f => favKey(f) !== key)
+  compareSelected = compareSelected.filter(k => k !== key)
+  updateCompareBar()
   saveFavs()
   renderFavs()
 }
 
-function renderFavs() {
+// 관심 단지 최신 가격 재조회: 지역 코드별로 실거래를 받아 저장 대비 변동 표시
+let _favRefreshing = false
+async function refreshFavPrices() {
+  if(_favRefreshing || !state.favorites.length) return
+  const today = todayStr()
+  const targets = state.favorites.filter(f => f.sggCd && f.lastTried !== today)
+  if(!targets.length) return
+  _favRefreshing = true
+  try {
+    const codes = [...new Set(targets.map(f => f.sggCd))]
+    const byCode = {}
+    await Promise.all(codes.map(async code => {
+      try {
+        const res = await fetch(`${PROXY}?type=trade&code=${code}`, {headers:HDR}).then(r=>r.json())
+        if(res.ok && Array.isArray(res.data)) byCode[code] = res.data
+      } catch(e) {}
+    }))
+    let changed = false
+    targets.forEach(f => { if(byCode[f.sggCd]) f.lastTried = today })
+    state.favorites.forEach(f => {
+      const list = byCode[f.sggCd]
+      if(!list) return
+      const candidates = list.filter(a => a.name === f.name && (!f.dong || a.dong === f.dong))
+      const match = f.dong ? candidates[0] : (candidates.length === 1 ? candidates[0] : null)
+      if(match && match.avgPrice) {
+        if(!f.savedPrice) f.savedPrice = f.avgPrice || match.avgPrice
+        f.avgPrice = match.avgPrice
+        if(match.jeonseRatio) f.jeonseRatio = match.jeonseRatio
+        if(match.count) f.count = match.count
+        if(match.built) f.built = match.built
+        f.lastChecked = today
+        changed = true
+      }
+    })
+    saveFavs()
+    if(changed) renderFavs(false)
+  } finally { _favRefreshing = false }
+}
+
+function renderFavs(refresh = true) {
   const el = $('favList'); if(!el) return
+  if(refresh) refreshFavPrices()
   if(!state.favorites.length) {
     el.innerHTML='<div class="fav-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="width:44px;height:44px;margin:0 auto 12px;display:block;opacity:.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>아직 관심 단지가 없어요<br><span style="font-size:11px;display:block;margin-top:8px">단지를 탭하면 추가할 수 있어요</span></div>'
     return
   }
   el.innerHTML = ''
   state.favorites.forEach(f=>{
+    const key = favKey(f)
     const d=document.createElement('div'); d.className='fav-item'
-    const savedPrice = f.savedPrice || f.avgPrice || 0
+    const savedPrice = f.savedPrice || 0
     const curPrice = f.avgPrice || 0
     const priceDiff = savedPrice && curPrice ? curPrice - savedPrice : 0
     const pricePct = savedPrice ? Math.round(priceDiff/savedPrice*100*10)/10 : 0
     const priceTag = priceDiff !== 0 ? `<span style="font-size:11px;font-weight:600;color:${priceDiff>0?'var(--up)':'var(--down)'};margin-left:6px">${priceDiff>0?'▲':'▼'}${Math.abs(pricePct)}%</span>` : ''
     const savedDateTag = f.savedDate ? `<span style="font-size:10px;color:var(--muted)"> · ${f.savedDate} 저장</span>` : ''
-    const isSelected = compareSelected.includes(f.name)
+    const checkedTag = f.lastChecked ? `<span style="font-size:10px;color:var(--muted)"> · ${f.lastChecked} 조회</span>` : ''
+    const isSelected = compareSelected.includes(key)
     d.innerHTML=`
       <div class="fi-header" style="align-items:center">
-        <div onclick="toggleCompare('${f.name}')" style="width:24px;height:24px;border-radius:6px;border:2px solid ${isSelected?'var(--gold)':'var(--border)'};background:${isSelected?'rgba(232,200,122,.2)':'transparent'};display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;margin-right:8px">
+        <div class="fav-check" style="width:24px;height:24px;border-radius:6px;border:2px solid ${isSelected?'var(--gold)':'var(--border)'};background:${isSelected?'rgba(232,200,122,.2)':'transparent'};display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;margin-right:8px">
           ${isSelected?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':''}
         </div>
-        <div style="flex:1;cursor:pointer">
-          <div class="fi-name">${f.name}</div>
-          <div class="fi-loc">${f.dong||''} · ${fmt(f.avgPrice||0)}${priceTag}${savedDateTag}</div>
+        <div class="fav-main" style="flex:1;cursor:pointer">
+          <div class="fi-name"></div>
+          <div class="fi-loc">${f.dong||''} · ${fmt(f.avgPrice||0)}${priceTag}${savedDateTag}${checkedTag}</div>
         </div>
-        <button onclick="event.stopPropagation();removeFav('${f.name}')" style="background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);color:var(--down);border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer;flex-shrink:0">삭제</button>
+        <button class="fav-del" style="background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);color:var(--down);border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer;flex-shrink:0">삭제</button>
       </div>`
-    d.querySelector('.fi-header > div:nth-child(2)')?.addEventListener('click',()=>openSheet(f))
+    d.querySelector('.fi-name').textContent = f.name || ''
+    d.querySelector('.fav-check')?.addEventListener('click', ()=>toggleCompare(key))
+    d.querySelector('.fav-main')?.addEventListener('click', ()=>openSheet(f))
+    d.querySelector('.fav-del')?.addEventListener('click', e=>{ e.stopPropagation(); removeFav(key) })
     el.appendChild(d)
   })
 }
@@ -4133,7 +4200,9 @@ async function renderMkt(skipRate = false) {
       if($('mRate')) $('mRate').textContent = l.rate.toFixed(2)+'%'
     }
 
+    if(!(tradeRes?.ok && tradeRes.data?.length)) updateMktDataDate()
     if(tradeRes?.ok && tradeRes.data?.length) {
+      updateMktDataDate([...yms].sort()[0], [...yms].sort()[yms.length-1])
       mktDataCache = [...tradeRes.data]
       // 지도 탭이 열려있으면 업데이트
       renderMkt._lastSido = sidoVal
