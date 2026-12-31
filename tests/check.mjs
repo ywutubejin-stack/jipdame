@@ -56,6 +56,10 @@ assert(html.includes('const power = state.asset*10000 + budgetInfo.loan'), 'runA
 assert(html.includes("['live','invest'].includes(saved.purpose)"), '목적(purpose) 복원이 없음')
 assert(!html.includes('2025 - built'), '건축 연차 연도 하드코딩이 남아 있음')
 assert.strictEqual(manifest.start_url, './', 'manifest start_url은 하위 경로 배포용 ./ 여야 함')
+assert(html.includes('function favKey(apt)'), '관심 단지 복합 키가 없음')
+assert(html.includes('async function refreshFavPrices()'), '관심 단지 최신 가격 재조회가 없음')
+assert(!html.includes('실시간 연동'), '실시간 연동 오표기가 남아 있음')
+assert(html.includes('국토교통부 실거래가 신고 자료'), '데이터 출처 표기가 없음')
 console.log('✓ 회귀 방지 항목')
 
 console.log('모든 점검 통과')
