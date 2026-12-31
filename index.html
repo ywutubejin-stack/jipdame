@@ -3047,6 +3047,12 @@ const CHAT_QUESTIONS = {
     {label:'20평대 (59㎡)', value:'20'}, {label:'30평대 (84㎡)', value:'30'}, {label:'40평대 (112㎡)', value:'40'}, {label:'상관없어요', value:'all'} ]},
   region: { q:'주로 어느 지역을 보고 계세요?', choices:[
     {label:'서울', value:'서울'}, {label:'경기', value:'경기'}, {label:'인천', value:'인천'}, {label:'부산', value:'부산'}, {label:'대구', value:'대구'}, {label:'대전', value:'대전'} ]},
+  household: { q:'누구와 함께 살 집인가요?<br><span style="color:var(--muted)">학교나 생활 환경 추천에 반영해요.</span>', choices:[
+    {label:'혼자 살아요', value:'single'}, {label:'신혼·부부예요', value:'couple'}, {label:'맞벌이예요', value:'dual'}, {label:'자녀가 있어요', value:'family'} ]},
+  workplace: { q:'직장은 어디쯤이에요?<br><span style="color:var(--muted)">출퇴근 시간을 추천에 반영할 수 있어요.</span>', input:true, placeholder:'예: 강남역, 여의도, 판교', choices:[
+    {label:'강남', value:'강남역'}, {label:'여의도', value:'여의도'}, {label:'판교', value:'판교역'}, {label:'종로·광화문', value:'광화문'}, {label:'직장 없음·재택', value:''} ]},
+  commute: { q:'출퇴근은 몇 분까지 괜찮으세요?', choices:[
+    {label:'30분 이내', value:30}, {label:'45분 이내', value:45}, {label:'1시간 이내', value:60}, {label:'상관없어요', value:999} ]},
 }
 function chatBubble(html, mine) {
   return `<div style="align-self:${mine?'flex-end':'flex-start'};max-width:92%;background:${mine?'rgba(232,200,122,.18)':'var(--bg3)'};border:1px solid ${mine?'rgba(232,200,122,.4)':'var(--border)'};border-radius:${mine?'16px 4px 16px 16px':'4px 16px 16px 16px'};padding:12px 14px;font-size:14px;line-height:1.65">${html}</div>`
@@ -3057,7 +3063,14 @@ function renderChat() {
   chat.innerHTML = _chatLog.map(m => chatBubble(m.html, m.mine)).join('')
   chat.scrollTop = chat.scrollHeight
   const step = CHAT_QUESTIONS[_chatStep]
-  if(step) {
+  if(step && step.input) {
+    box.innerHTML = step.choices.map((c,i) =>
+      `<button onclick="chatAnswer(${i})" style="background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:999px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer">${c.label}</button>`).join('')
+      + `<div style="display:flex;gap:8px;width:100%;margin-top:4px">
+           <input id="chatTextInput" type="text" placeholder="${step.placeholder||''}" style="flex:1;min-height:46px;font-size:16px;padding:10px 14px">
+           <button onclick="chatTextAnswer()" style="background:var(--gold);border:none;color:#fff;border-radius:14px;padding:0 20px;font-size:14px;font-weight:700;cursor:pointer">입력</button>
+         </div>`
+  } else if(step) {
     box.innerHTML = step.choices.map((c,i) =>
       `<button onclick="chatAnswer(${i})" style="background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:999px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer">${c.label}</button>`).join('')
   } else {
@@ -3085,8 +3098,25 @@ function chatAnswer(i) {
   else if(_chatStep === 'income') { state.income = choice.value; chatAsk('size') }
   else if(_chatStep === 'rentBudget') { state.rentBudget = choice.value; chatAsk('size') }
   else if(_chatStep === 'size') { state.sizes = [choice.value]; chatAsk('region') }
-  else if(_chatStep === 'region') {
-    state.regions = [choice.value]
+  else if(_chatStep === 'region') { state.regions = [choice.value]; chatAsk('household') }
+  else if(_chatStep === 'household') { state.household = choice.value; chatAsk('workplace') }
+  else if(_chatStep === 'workplace') {
+    state.workplace = choice.value
+    if(choice.value) chatAsk('commute'); else chatDone()
+  }
+  else if(_chatStep === 'commute') { state.commuteTime = choice.value; chatDone() }
+  saveUserState()
+}
+function chatTextAnswer() {
+  const el = $('chatTextInput')
+  const value = (el?.value || '').trim()
+  if(!value) return
+  _chatLog.push({html: value, mine:true})
+  state.workplace = value
+  saveUserState()
+  chatAsk('commute')
+}
+function chatDone() {
     applyChatConditions()
     _chatStep = 'done'
     const summary = appMode === 'rent'
@@ -3094,7 +3124,6 @@ function chatAnswer(i) {
       : `좋아요, 조건을 반영했어요. 지금 조건이면 대출까지 포함해 <strong>${fmtPower(state.power*10000)}</strong> 정도 집까지 볼 수 있어요.<br><span style="color:var(--muted)">기존 대출과 취득세·중개보수 같은 부대비용은 빠져 있으니 참고만 해주세요.</span>`
     _chatLog.push({html: summary, mine:false})
     renderChat()
-  }
   saveUserState()
 }
 function applyChatConditions() {
@@ -3105,6 +3134,9 @@ function applyChatConditions() {
   document.querySelectorAll('[data-h]').forEach(c=>c.classList.toggle('on', parseInt(c.dataset.h)===state.houseCount))
   document.querySelectorAll('#regionChips button').forEach(c=>c.classList.toggle('on', (state.regions||[]).includes(c.dataset.r)))
   document.querySelectorAll('#sizeChips button').forEach(c=>c.classList.toggle('on', (state.sizes||[]).includes(c.dataset.s)))
+  document.querySelectorAll('[data-household]').forEach(c=>c.classList.toggle('on', c.dataset.household===state.household))
+  if($('workplaceInput')) $('workplaceInput').value = state.workplace || ''
+  if($('commuteTime') && state.commuteTime) $('commuteTime').value = state.commuteTime
   updateSliderUI()
   if(appMode === 'rent') updateRentBudget()
   saveUserState()
