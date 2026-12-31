@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jipdame-v7';
+const CACHE_NAME = 'jipdame-v8';
 const APP_SHELL = ['./', './index.html', './manifest.json'];
 const OPTIONAL_ASSETS = ['./icon-192.png', './icon-512.png'];
 

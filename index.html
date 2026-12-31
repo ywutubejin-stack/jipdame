@@ -8,41 +8,41 @@
 <meta name="description" content="내 예산과 대출 가능 금액에 맞는 아파트 단지를 실거래 데이터로 비교하고, 매수 타이밍까지 분석하는 부동산 매수 결정 도우미">
 <meta property="og:type" content="website">
 <meta property="og:title" content="집담 — 부동산 매수 결정 도우미">
-<meta property="og:description" content="지금 살까, 말까? 내 예산에 맞는 단지를 AI가 골라드려요">
+<meta property="og:description" content="지금 살까, 말까? 내 예산 안에서 볼 만한 단지를 실거래 데이터로 추려드려요">
 <meta property="og:url" content="https://ywutubejin-stack.github.io/jipdame/">
 <meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0a0c12">
+<meta name="theme-color" content="#fff6ea">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="집담">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=92ce8b22817c7a130d291ece4383e669&libraries=services"></script>
 <style>
 :root {
-  --bg:#0a0c12; --bg2:#10131c; --bg3:#171b27; --card:#1c2133;
-  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.13);
-  --gold:#e8c87a; --blue:#4f9cf9; --up:#4ade80; --down:#f87171; --purple:#a78bfa;
-  --text:#eae8e2; --muted:#6b7280; --muted2:#4b5563;
-  --serif:'Noto Serif KR',serif; --sans:'Noto Sans KR',sans-serif;
+  --bg:#fff6ea; --bg2:#fffdf8; --bg3:#ffefdb; --card:#ffffff;
+  --border:rgba(146,104,64,0.14); --border2:rgba(146,104,64,0.28);
+  --gold:#ff7a59; --blue:#4a90d9; --up:#2f9e63; --down:#e05252; --purple:#9b7ed9;
+  --text:#40342a; --muted:#8a7663; --muted2:#a68f76;
+  --serif:'Jua','Gowun Dodum',sans-serif; --sans:'Gowun Dodum','Noto Sans KR',sans-serif;
   --safe-b:env(safe-area-inset-bottom,0px);
   --r:14px;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{height:100%;overflow:hidden;}
 body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;}
-#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:430px;margin:0 auto;position:relative;} @media(min-width:600px){#app{max-width:600px;}} @media(min-width:900px){#app{max-width:900px;}} @media(min-width:1400px){#app{max-width:1200px;}} @media(min-width:768px){#app{max-width:768px;}} @media(min-width:1200px){#app{max-width:960px;}}
-body{background:#07090f;}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:480px;margin:0 auto;position:relative;} @media(min-width:768px){#app{max-width:768px;}} @media(min-width:1200px){#app{max-width:960px;}}
+body{background:#f7e8d2;}
 
 /* ── topbar ── */
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 18px;height:56px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;position:relative;z-index:20;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;min-height:60px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;position:relative;z-index:20;}
 .logo{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--gold);letter-spacing:-.5px;}
-.logo-sub{font-size:10px;color:var(--muted);font-family:var(--sans);margin-left:6px;font-weight:400;}
+.logo-sub{font-size:11px;color:var(--muted);font-family:var(--sans);margin-left:6px;font-weight:400;}
 .topbar-right{display:flex;gap:4px;}
-.icon-btn{width:38px;height:38px;border-radius:10px;border:none;background:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.icon-btn{width:44px;height:44px;flex-shrink:0;border-radius:10px;border:none;background:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
 .icon-btn:hover,.icon-btn.on{background:rgba(255,255,255,.06);color:var(--text);}
 .icon-btn svg{width:20px;height:20px;}
 
@@ -53,7 +53,7 @@ body{background:#07090f;}
 
 /* ── scroll ── */
 .scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
-#toTop{position:fixed;bottom:80px;right:16px;width:40px;height:40px;border-radius:50%;background:var(--bg3);border:1px solid var(--border2);color:var(--muted);font-size:18px;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,.3);z-index:100;transition:all .2s;}
+#toTop{position:fixed;bottom:calc(148px + var(--safe-b));right:16px;width:40px;height:40px;border-radius:50%;background:var(--bg3);border:1px solid var(--border2);color:var(--muted);font-size:18px;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,.3);z-index:100;transition:all .2s;}
 #toTop.show{display:flex;}
 #toTop:hover{background:var(--bg2);color:var(--gold);}
 .scroll::-webkit-scrollbar{width:3px;}
@@ -66,9 +66,9 @@ body{background:#07090f;}
 
 /* ── bottom nav ── */
 .bnav{display:flex;background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0;padding-bottom:var(--safe-b);}
-.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 2px;cursor:pointer;border:none;background:none;color:var(--muted);font-size:9px;font-family:var(--sans);transition:all .2s;position:relative;}
-.nb svg{width:18px;height:18px;transition:all .2s;}
-.nb.active{color:var(--gold);}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 2px;margin:6px 3px;border-radius:12px;cursor:pointer;border:none;background:none;color:var(--muted);font-size:11px;font-weight:600;min-height:52px;font-family:var(--sans);transition:all .2s;position:relative;}
+.nb svg{width:20px;height:20px;transition:all .2s;}
+.nb.active{color:var(--gold);background:rgba(232,200,122,.1);}
 .nb.active svg{filter:drop-shadow(0 0 6px rgba(232,200,122,.5));}
 .nb-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);position:absolute;top:8px;right:calc(50% - 14px);display:none;}
 .nb-dot.on{display:block;}
@@ -76,65 +76,65 @@ body{background:#07090f;}
 /* ══════════════════════
     STEP — 온보딩
 ══════════════════════ */
-.onboard{padding:24px 18px calc(90px + var(--safe-b));}
-.ob-hero{text-align:center;padding:32px 0 28px;}
+.onboard{padding:8px 18px calc(96px + var(--safe-b));max-width:720px;margin:0 auto;}
+.ob-hero{text-align:center;padding:20px 0 18px;}
 .ob-icon{width:64px;height:64px;margin:0 auto 16px;background:linear-gradient(135deg,rgba(232,200,122,.15),rgba(79,156,249,.1));border:1px solid rgba(232,200,122,.2);border-radius:20px;display:flex;align-items:center;justify-content:center;}
 .ob-icon svg{width:32px;height:32px;color:var(--gold);}
-.ob-title{font-family:var(--serif);font-size:24px;font-weight:700;margin-bottom:8px;line-height:1.3;}
-.ob-sub{font-size:13px;color:var(--muted);line-height:1.7;}
+.ob-title{font-family:var(--serif);font-size:28px;font-weight:700;margin-bottom:8px;line-height:1.3;}
+.ob-sub{font-size:14px;color:var(--muted);line-height:1.7;}
 
 .ob-step-label{font-size:10px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;font-weight:500;}
-.ob-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:12px;}
-.ob-card-title{font-size:13px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.ob-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 6px 18px rgba(0,0,0,.18);}
+.ob-card-title{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
 .ob-card-title span{font-size:18px;}
 
 /* 슬라이더 */
-.sl-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
-.sl-label{font-size:11px;color:var(--muted);min-width:54px;}
+.sl-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;min-height:44px;}
+.sl-label{font-size:13px;color:var(--muted);min-width:60px;font-weight:600;}
 .sl-wrap{flex:1;}
-.sl{width:100%;accent-color:var(--gold);cursor:pointer;height:4px;}
+.sl{width:100%;accent-color:var(--gold);cursor:pointer;height:32px;}
 .sl-val{font-size:13px;font-weight:600;color:var(--gold);min-width:64px;text-align:right;}
 
 /* 선택 칩 */
-.sel-chips{display:flex;flex-wrap:wrap;gap:6px;}
-.sel-chip{padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:none;font-family:var(--sans);transition:all .2s;}
+.sel-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.sel-chip{padding:9px 14px;min-height:42px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:none;font-family:var(--sans);transition:all .2s;}
 .sel-chip.on{border-color:rgba(232,200,122,.5);color:var(--gold);background:rgba(232,200,122,.08);}
 
 /* purpose 선택 */
 .purpose-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.purpose-card{padding:14px;border-radius:12px;border:1px solid var(--border);cursor:pointer;transition:all .2s;text-align:center;}
+.purpose-card{padding:15px 10px;min-height:52px;border-radius:12px;border:1px solid var(--border);cursor:pointer;transition:all .2s;text-align:center;}
 .purpose-card.on{border-color:rgba(232,200,122,.4);background:rgba(232,200,122,.06);}
 .purpose-card svg{width:24px;height:24px;margin:0 auto 8px;display:block;}
-.purpose-card .p-title{font-size:12px;font-weight:600;margin-bottom:3px;}
-.purpose-card .p-sub{font-size:10px;color:var(--muted);line-height:1.4;}
+.purpose-card .p-title{font-size:14px;font-weight:600;margin-bottom:3px;}
+.purpose-card .p-sub{font-size:11px;color:var(--muted);line-height:1.4;}
 
 /* 구매력 요약 */
-.power-bar{background:var(--bg3);border-radius:12px;padding:16px;margin-bottom:12px;}
-.power-title{font-size:11px;color:var(--muted);margin-bottom:10px;}
+.power-bar{background:linear-gradient(135deg,rgba(232,200,122,.12),rgba(79,156,249,.06));border:1px solid rgba(232,200,122,.25);border-radius:16px;padding:18px;margin-bottom:14px;}
+.power-title{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:10px;}
 .power-main{font-family:var(--serif);font-size:32px;font-weight:700;color:var(--gold);margin-bottom:4px;}
 .power-sub{font-size:11px;color:var(--muted);}
 .power-breakdown{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;}
 .pb-item{text-align:center;}
-.pb-label{font-size:10px;color:var(--muted);margin-bottom:3px;}
+.pb-label{font-size:11px;color:var(--muted);margin-bottom:3px;}
 .pb-val{font-size:13px;font-weight:600;}
 
 /* CTA */
-.cta-btn{width:100%;padding:16px;border-radius:14px;border:none;cursor:pointer;font-size:15px;font-family:var(--serif);font-weight:700;background:linear-gradient(135deg,var(--gold),#d4a853);color:#0a0c12;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;}
+.cta-btn{width:100%;min-height:56px;padding:16px;border-radius:14px;border:none;cursor:pointer;font-size:15px;font-family:var(--serif);font-weight:700;background:linear-gradient(135deg,var(--gold),#d4a853);color:#0a0c12;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;}
 .cta-btn:hover{opacity:.92;transform:translateY(-1px);}
 .cta-btn:active{transform:translateY(0);}
 .cta-btn svg{width:18px;height:18px;}
 
 /* ── 단지 추천 페이지 ── */
-.rec-page{padding:16px 18px calc(90px + var(--safe-b));}
+.rec-page{padding:20px 18px calc(96px + var(--safe-b));}
 .rec-header{margin-bottom:16px;}
-.rec-title{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px;}
-.rec-sub{font-size:11px;color:var(--muted);}
+.rec-title{font-family:var(--serif);font-size:24px;font-weight:700;margin-bottom:3px;}
+.rec-sub{font-size:13px;line-height:1.6;color:var(--muted);}
 
 /* 내 상황 요약 바 */
 .my-summary{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;}
 .ms-left{font-size:12px;}
 .ms-power{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--gold);}
-.ms-detail{font-size:10px;color:var(--muted);margin-top:2px;}
+.ms-detail{font-size:12px;color:var(--muted);margin-top:2px;}
 .ms-edit{font-size:11px;color:var(--blue);cursor:pointer;border:none;background:none;font-family:var(--sans);}
 
 /* 필터 바 */
@@ -150,8 +150,8 @@ body{background:#07090f;}
 .rec-card:hover::before{opacity:1;}
 .rec-card.top::before{opacity:1;}
 .rec-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
-.rc-name{font-size:14px;font-weight:600;margin-bottom:3px;}
-.rc-loc{font-size:11px;color:var(--muted);}
+.rc-name{font-size:16px;font-weight:600;margin-bottom:3px;}
+.rc-loc{font-size:12px;color:var(--muted);}
 .rc-score{text-align:right;}
 .score-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;}
 .score-buy{background:rgba(74,222,128,.12);color:var(--up);border:1px solid rgba(74,222,128,.2);}
@@ -160,10 +160,10 @@ body{background:#07090f;}
 
 .rc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
 .rcs{background:var(--bg3);border-radius:8px;padding:8px;text-align:center;}
-.rcs-label{font-size:9px;color:var(--muted);margin-bottom:2px;}
+.rcs-label{font-size:11px;color:var(--muted);margin-bottom:2px;}
 .rcs-val{font-size:12px;font-weight:600;}
 
-.rc-reason{font-size:11px;color:var(--muted);line-height:1.6;padding-top:8px;border-top:1px solid var(--border);}
+.rc-reason{font-size:12px;color:var(--muted);line-height:1.6;padding-top:8px;border-top:1px solid var(--border);}
 .rc-reason strong{color:var(--text);}
 
 /* ── 단지 상세 시트 ── */
@@ -181,12 +181,12 @@ body{background:#07090f;}
 .det-price{font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold);}
 
 .det-body{padding:0 18px;}
-.det-sec{font-size:11px;color:var(--muted);font-weight:500;margin:16px 0 8px;padding-top:14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:6px;}
+.det-sec{font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 8px;padding-top:14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:6px;}
 .det-sec::before{content:'';flex:1;max-width:20px;height:1px;background:var(--gold);opacity:.4;}
 
 .stat4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:4px;}
 .stat-card{background:var(--bg3);border-radius:10px;padding:12px;}
-.stat-label{font-size:10px;color:var(--muted);margin-bottom:3px;}
+.stat-label{font-size:11px;color:var(--muted);margin-bottom:3px;}
 .stat-val{font-size:15px;font-weight:700;}
 
 .ai-panel{background:linear-gradient(135deg,rgba(79,156,249,.07),rgba(167,139,250,.05));border:1px solid rgba(79,156,249,.18);border-radius:12px;padding:14px;margin-bottom:4px;}
@@ -197,13 +197,13 @@ body{background:#07090f;}
 .ai-text{font-size:12px;line-height:1.8;color:var(--text);}
 
 /* ── 시장 현황 페이지 ── */
-.mkt-page{padding:16px 18px calc(90px + var(--safe-b));}
-.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px;}
-.card-title{font-size:11px;color:var(--muted);margin-bottom:10px;font-weight:500;display:flex;align-items:center;justify-content:space-between;}
-.card-title strong{color:var(--text);font-size:13px;}
+.mkt-page{padding:20px 18px calc(96px + var(--safe-b));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;}
+.card-title{font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:500;display:flex;align-items:center;justify-content:space-between;}
+.card-title strong{color:var(--text);font-size:15px;}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
 .mc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;}
-.mc-label{font-size:10px;color:var(--muted);margin-bottom:5px;}
+.mc-label{font-size:12px;color:var(--muted);margin-bottom:5px;}
 .mc-val{font-family:var(--serif);font-size:22px;font-weight:700;line-height:1;}
 .mc-chg{font-size:10px;margin-top:4px;}
 .up{color:var(--up);} .down{color:var(--down);}
@@ -211,20 +211,20 @@ body{background:#07090f;}
 .trend-row:last-child{border-bottom:none;}
 .trend-info{min-width:60px;}
 .trend-name{font-size:12px;}
-.trend-sub{font-size:10px;color:var(--muted);}
+.trend-sub{font-size:11px;color:var(--muted);}
 .trend-bar-wrap{flex:1;margin:0 10px;height:3px;background:var(--bg3);border-radius:2px;}
 .trend-bar{height:3px;border-radius:2px;}
 .trend-val{font-size:12px;font-weight:500;min-width:44px;text-align:right;}
 
 /* ── 즐겨찾기 ── */
-.fav-page{padding:16px 18px calc(90px + var(--safe-b));}
+.fav-page{padding:20px 18px calc(96px + var(--safe-b));}
 .fav-empty{text-align:center;padding:60px 20px;color:var(--muted);}
 .fav-empty svg{width:44px;height:44px;margin:0 auto 14px;display:block;opacity:.2;}
 .fav-item{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;cursor:pointer;transition:border-color .2s;}
 .fav-item:hover{border-color:var(--border2);}
 .fi-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
-.fi-name{font-size:14px;font-weight:600;margin-bottom:2px;}
-.fi-loc{font-size:11px;color:var(--muted);}
+.fi-name{font-size:16px;font-weight:600;margin-bottom:2px;}
+.fi-loc{font-size:12px;color:var(--muted);}
 .fi-price{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--gold);}
 
 /* 검색 */
@@ -241,19 +241,17 @@ body{background:#07090f;}
 .sr-item:last-child{border-bottom:none;}
 .sr-item:hover{background:rgba(255,255,255,.04);}
 .sr-name{font-size:13px;font-weight:500;}
-.sr-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+.sr-sub{font-size:12px;color:var(--muted);margin-top:2px;}
 .sr-price{font-size:14px;font-weight:700;color:var(--gold);}
 
 @media(min-width:768px){
-  .mkt-page,.rec-page,.home-page,.fav-page,.timing-page{padding:20px 24px;}
+  .mkt-page,.rec-page,.fav-page{padding:24px 24px calc(96px + var(--safe-b));}
   .rc-stats{grid-template-columns:repeat(4,1fr);}
   .metrics{grid-template-columns:repeat(3,1fr);}
   .power-breakdown{grid-template-columns:repeat(4,1fr);}
 }
 @media(min-width:960px){
   #app { max-width:960px !important; }
-  .home-page { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
-  .home-page > *:first-child { grid-column:1/-1; }
   .rec-page .rec-header { grid-column:1/-1; }
   .fav-page { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
   .fav-page > *:first-child, .fav-page > *:nth-child(2), .fav-page > *:nth-child(3) { grid-column:1/-1; }
@@ -281,17 +279,17 @@ body{background:#07090f;}
 @keyframes mapSlide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 
 /* 베타 피드백 */
-#fbBtn{position:fixed;bottom:132px;right:16px;z-index:99;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--border2);background:var(--bg3);font-size:16px;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+#fbBtn{position:fixed;bottom:calc(96px + var(--safe-b));width:44px;height:44px;right:16px;z-index:99;padding:0;border-radius:50%;border:1px solid var(--border2);background:var(--bg3);font-size:16px;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.4)}
 
 /* 간결 레이아웃 */
-.ob-hero{padding:6px 0 18px}
-.ob-icon,.ob-step-label,.purpose-card svg,.purpose-card>span,.purpose-card .p-sub{display:none}
-.purpose-card{padding:11px 8px}
-.purpose-card .p-title{margin-bottom:0}
+.ob-hero{padding:14px 0 16px}
+.ob-icon,.ob-step-label,.purpose-card svg{display:none}
+.purpose-card{padding:13px 8px}
+.purpose-card .p-title{margin-bottom:3px}
 .ob-card{padding:15px}
 .ob-card-title{margin-bottom:11px}
-.more-toggle{width:100%;padding:12px;margin-bottom:12px;border-radius:12px;border:1px dashed var(--border2);background:none;color:var(--muted);font-size:12px;cursor:pointer}
-.disclaimer{font-size:10px;color:var(--muted2);line-height:1.6;text-align:center;margin:14px 4px 0}
+.more-toggle{width:100%;min-height:48px;padding:13px;margin-bottom:12px;border-radius:12px;border:1px dashed var(--border2);background:none;color:var(--muted);font-size:12px;cursor:pointer}
+.disclaimer{font-size:11px;color:var(--muted2);line-height:1.6;text-align:center;margin:14px 4px 0}
 #fbModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:20px}
 .fb-card{width:100%;max-width:360px;max-height:85vh;overflow-y:auto;box-sizing:border-box;background:var(--card);border:1px solid var(--border2);border-radius:18px;padding:18px 20px}
 .fb-tabs{display:flex;gap:4px;background:var(--bg3);border-radius:10px;padding:3px;margin-bottom:14px}
@@ -301,7 +299,7 @@ body{background:#07090f;}
 textarea.qa-input{min-height:72px;resize:vertical}
 .qa-item{border-top:1px solid var(--border);padding:10px 0;cursor:pointer}
 .qa-title{font-size:13px;font-weight:600;word-break:break-word}
-.qa-meta{font-size:10px;color:var(--muted);margin-top:3px}
+.qa-meta{font-size:11px;color:var(--muted);margin-top:3px}
 .qa-detail{display:none;margin-top:8px;font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .qa-item.open .qa-detail{display:block}
 .qa-answer{margin-top:8px;padding:10px;border-radius:10px;background:var(--bg3);border-left:3px solid var(--gold)}
@@ -313,6 +311,64 @@ textarea.qa-input{min-height:72px;resize:vertical}
 .fb-actions button{flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:none;color:var(--muted)}
 .fb-actions button.primary{border-color:var(--gold);background:var(--gold);color:#111}
 .fb-actions button:disabled{opacity:.5}
+
+/* ── UI 정돈 (2026-12-31) ── */
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.group-head{display:flex;align-items:baseline;gap:8px;margin:26px 2px 12px}
+.group-head:first-of-type{margin-top:8px}
+.group-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(232,200,122,.15);color:var(--gold);font-size:12px;font-weight:800;flex-shrink:0;align-self:center}
+.group-title{font-size:17px;font-weight:800;letter-spacing:-.2px}
+.group-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.page-title{font-family:var(--serif);font-size:24px;font-weight:700;margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px}
+.section-head{font-size:15px;font-weight:800;margin:26px 2px 12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.section-head small{font-size:12px;color:var(--muted);font-weight:500}
+.sl-input{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-size:16px;font-weight:700;text-align:right;padding:9px 8px;min-height:44px;font-family:var(--sans)}
+.sl-input:focus{border-color:rgba(232,200,122,.55);outline:none}
+.sl-unit{font-size:12px;color:var(--muted);min-width:26px}
+.mode-btn{min-height:40px;padding:8px 14px!important;font-size:13px!important}
+.view-toggle{display:flex;gap:8px;margin-bottom:12px}
+.view-toggle button{flex:1;min-height:46px;padding:10px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--sans)}
+.filter-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.filter-bar select,.filter-bar button{text-overflow:ellipsis;min-width:0;width:100%;min-height:46px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:12px;padding:10px;font-size:16px;font-family:var(--sans);cursor:pointer}
+.filter-more{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.filter-more.open{display:grid}
+.filter-more select,.filter-more button{min-width:0;width:100%;min-height:46px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:12px;padding:10px;font-size:16px;font-family:var(--sans);cursor:pointer}
+.filter-toggle{width:100%;min-height:44px;margin-bottom:12px;border-radius:12px;border:1px dashed var(--border2);background:none;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;font-family:var(--sans)}
+.result-count{font-size:13px;color:var(--muted);margin:2px 2px 12px;font-weight:600}
+.empty-state{text-align:center;padding:44px 20px;color:var(--muted);font-size:14px;line-height:1.7;background:var(--card);border:1px dashed var(--border2);border-radius:16px}
+.empty-state button{margin-top:14px;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid rgba(232,200,122,.5);background:rgba(232,200,122,.12);color:var(--gold);font-size:13px;font-weight:700;cursor:pointer;font-family:var(--sans)}
+.fold{background:var(--card);border:1px solid var(--border);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.fold>summary{list-style:none;cursor:pointer;padding:16px;font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:'펼치기 ▾';font-size:12px;color:var(--gold);font-weight:700;flex-shrink:0}
+.fold[open]>summary::after{content:'접기 ▴'}
+.fold-body{padding:0 16px 16px}
+.fold-body .card{box-shadow:none}
+.cta-primary{width:100%;min-height:60px;padding:17px;border-radius:16px;border:none;background:linear-gradient(135deg,var(--gold),#d4a853);color:#14100a;font-size:17px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;font-family:var(--sans)}
+.cta-note{font-size:12px;color:var(--muted);text-align:center;line-height:1.6;margin:0 6px 14px}
+.cta-secondary{background:var(--bg3)!important;color:var(--text)!important;font-size:15px!important;border:1px solid var(--border2)!important;font-family:var(--sans)!important}
+.purpose-card[role="radio"]{user-select:none}
+select{font-family:var(--sans)}
+@media(max-width:380px){.filter-bar,.filter-more{grid-template-columns:1fr 1fr}.logo-sub{display:none}}
+
+/* ── 포근한 테마 오버라이드 ── */
+body{background-image:radial-gradient(rgba(255,122,89,.10) 1.5px, transparent 1.5px);background-size:22px 22px;}
+.topbar{background:rgba(255,253,248,.92);backdrop-filter:blur(8px);}
+.logo{color:var(--gold);}
+.ob-title{font-family:var(--serif);font-weight:400;letter-spacing:0;}
+.ob-card,.card,.fav-item,.fb-card{background:var(--card);border:1px solid var(--border);border-radius:22px;box-shadow:0 6px 18px rgba(146,104,64,.10);}
+.ob-step-label{display:none;}
+.group-num{background:var(--gold);color:#fff;border-radius:50%;}
+.purpose-card,.sel-chip{border-radius:999px !important;}
+.purpose-card.on,.sel-chip.on{background:rgba(255,122,89,.14) !important;border-color:var(--gold) !important;color:var(--text) !important;}
+.cta-primary{background:var(--gold) !important;color:#fff !important;border-radius:999px !important;box-shadow:0 8px 20px rgba(255,122,89,.35);}
+.cta-secondary{border-radius:999px !important;}
+.bnav{background:rgba(255,253,248,.96) !important;border-top:1px solid var(--border);}
+.nb.active{color:var(--gold) !important;}
+input,select{background:#fffaf2 !important;color:var(--text) !important;border-color:var(--border2) !important;border-radius:14px !important;}
+#aiRecommendResult{background:#fff !important;border:2px solid rgba(255,122,89,.35) !important;border-radius:24px !important;box-shadow:0 10px 26px rgba(146,104,64,.14);}
 </style>
 </head>
 <body>
@@ -325,10 +381,10 @@ textarea.qa-input{min-height:72px;resize:vertical}
   <div class="topbar-right" style="display:flex;align-items:center;gap:8px">
     <!-- 매매/전세 모드 토글 -->
     <div style="display:flex;background:var(--bg3);border-radius:10px;padding:3px;border:1px solid var(--border)">
-      <button id="modeBuy" onclick="setMode('buy')" style="padding:4px 10px;border-radius:7px;border:none;background:var(--gold);color:#111;font-size:11px;font-weight:700;cursor:pointer">🏠 매매</button>
-      <button id="modeRent" onclick="setMode('rent')" style="padding:4px 10px;border-radius:7px;border:none;background:none;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer">🔑 전세</button>
+      <button id="modeBuy" class="mode-btn" aria-pressed="true" onclick="setMode('buy')" style="padding:4px 10px;border-radius:7px;border:none;background:var(--gold);color:#111;font-size:11px;font-weight:700;cursor:pointer">🏠 매매</button>
+      <button id="modeRent" class="mode-btn" aria-pressed="false" onclick="setMode('rent')" style="padding:4px 10px;border-radius:7px;border:none;background:none;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer">🔑 전세</button>
     </div>
-    <button class="icon-btn" id="searchToggle">
+    <button class="icon-btn" id="searchToggle" aria-label="단지 검색 열기">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
     </button>
   </div>
@@ -339,33 +395,25 @@ textarea.qa-input{min-height:72px;resize:vertical}
   <div class="s-inner">
     <span class="s-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
     <input class="s-input" id="sInput" type="text" placeholder="단지명 검색 (한글)" autocomplete="off">
-    <button class="s-clear" id="sClear" id="sClearBtn">✕</button>
+    <button class="s-clear" id="sClearBtn" aria-label="검색어 지우기">✕</button>
   </div>
   <div class="s-res" id="sRes"></div>
 </div>
 
 
-<!-- 온보딩 오버레이 -->
-<div id="onboardingOverlay" onclick="if(event.target===this) closeOnboarding()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9998;align-items:center;justify-content:center;padding:20px">
-  <div style="background:var(--card);border-radius:20px;padding:28px 24px;max-width:360px;width:100%;border:1px solid var(--border2)">
-    <div style="font-size:28px;text-align:center;margin-bottom:12px">🏠</div>
-    <div style="font-family:var(--serif);font-size:20px;font-weight:700;text-align:center;margin-bottom:8px">집담에 오신 걸 환영해요</div>
-    <div style="font-size:13px;color:var(--muted);text-align:center;line-height:1.7;margin-bottom:20px">실거래 데이터와 AI 분석으로<br>내 상황에 맞는 아파트를 찾아드려요</div>
-    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px">
-      <div style="display:flex;align-items:center;gap:12px;background:var(--bg3);padding:12px;border-radius:12px">
-        <span style="font-size:20px">💰</span>
-        <div><div style="font-size:13px;font-weight:600">내 조건 입력</div><div style="font-size:11px;color:var(--muted)">자산·소득·대출 조건 설정</div></div>
+<!-- 온보딩 오버레이: 챗봇식 인트로 -->
+<div id="onboardingOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9998;align-items:center;justify-content:center;padding:16px">
+  <div style="background:var(--card);border-radius:20px;padding:22px 18px;max-width:420px;width:100%;border:1px solid var(--border2)">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <div style="width:38px;height:38px;border-radius:50%;background:rgba(232,200,122,.15);display:flex;align-items:center;justify-content:center;font-size:19px">🏠</div>
+      <div>
+        <div style="font-size:15px;font-weight:700">집담 안내</div>
+        <div style="font-size:12px;color:var(--muted)">질문에 답하면 조건이 자동으로 설정돼요</div>
       </div>
-      <div style="display:flex;align-items:center;gap:12px;background:var(--bg3);padding:12px;border-radius:12px">
-        <span style="font-size:20px">⭐</span>
-        <div><div style="font-size:13px;font-weight:600">추천 단지 확인</div><div style="font-size:11px;color:var(--muted)">점수순 단지 탐색 + 지도 보기</div></div>
-      </div>
-      <div style="display:flex;align-items:center;gap:12px;background:var(--bg3);padding:12px;border-radius:12px">
-        <span style="font-size:20px">📊</span>
-        <div><div style="font-size:13px;font-weight:600">시장 분석</div><div style="font-size:11px;color:var(--muted)">거래량·전세가율·타이밍 지표</div></div>
-      </div>
+      <button onclick="closeOnboarding()" aria-label="설명 건너뛰기" style="margin-left:auto;background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:8px">건너뛰기</button>
     </div>
-    <button onclick="closeOnboarding()" style="width:100%;padding:14px;border-radius:14px;border:none;background:var(--gold);color:#111;font-size:15px;font-weight:700;cursor:pointer">시작하기</button>
+    <div id="introChat" style="display:flex;flex-direction:column;gap:10px;min-height:180px;max-height:52vh;overflow-y:auto"></div>
+    <div id="introChoices" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px"></div>
   </div>
 </div>
 
@@ -378,9 +426,32 @@ textarea.qa-input{min-height:72px;resize:vertical}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
     </div>
     <div class="ob-title" id="heroTitle">지금 살까, 말까?</div>
-    <div class="ob-sub" id="heroSub">내 예산에 맞는 단지를 AI가 골라드려요</div>
+    <div class="ob-sub" id="heroSub">조건을 입력하면 예산 안에서 볼 만한 단지를 추려드려요</div>
+    <button onclick="openOnboarding()" style="margin-top:12px;background:rgba(232,200,122,.12);border:1px solid rgba(232,200,122,.35);color:var(--gold);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer">💬 챗봇으로 조건 설정하기</button>
   </div>
+  <div id="condSummary" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 4px"></div>
+  <!-- AI 최적 단지 추천 (메인 CTA) -->
+  <button id="aiRecommendBtn" class="cta-primary" onclick="runAiRecommend()">
+    <span style="font-size:22px">✨</span> 내 조건에 맞는 단지 추천받기
+  </button>
+  <p class="cta-note">위에서 입력한 예산·평수·지역 조건을 기준으로 골라드려요. 결과는 참고용이에요.</p>
 
+  <button class="cta-btn cta-secondary" id="ctaBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    전체 단지 목록 직접 보기
+  </button>
+
+  <!-- AI 추천 결과 -->
+  <div id="aiRecommendResult" style="display:none;margin-top:12px;background:var(--card);border-radius:16px;padding:20px;border:1px solid var(--border2)"></div>
+
+  <!-- 최근 추천 내역 -->
+  <div id="aiRecentHistory" style="display:none;margin-top:8px"></div>
+
+
+  <details id="condDetails" style="margin-top:18px">
+    <summary style="cursor:pointer;font-size:14px;font-weight:700;padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:18px;list-style:none">⚙️ 내 조건 자세히 바꾸기 <span style="color:var(--muted);font-weight:400;font-size:12px">목적·자산·지역·평수 등</span></summary>
+    <div style="padding-top:8px">
+  <div class="group-head"><span class="group-num">1</span><span class="group-title">내 상황</span><span class="group-desc">목적과 보유 주택</span></div>
   <div class="ob-step-label" id="step1Label">STEP 1 · 매수 목적</div>
   <div class="ob-card">
     <div class="ob-card-title" id="purposeCardTitle"><span>🎯</span> 어떤 목적으로 구매하시나요?</div>
@@ -418,6 +489,7 @@ textarea.qa-input{min-height:72px;resize:vertical}
     </label>
   </div>
 
+  <div class="group-head"><span class="group-num">2</span><span class="group-title">예산</span><span class="group-desc">가진 돈과 소득으로 살 수 있는 집값 계산</span></div>
   <div class="ob-step-label">STEP 3 · 내 자본 상황</div>
 
   <!-- 매매 조건 (기본) -->
@@ -426,20 +498,20 @@ textarea.qa-input{min-height:72px;resize:vertical}
     <div class="ob-card-title"><span>💰</span> 보유 자산 & 소득</div>
     <div class="sl-row">
       <div class="sl-label">보유 자산</div>
-      <div class="sl-wrap"><input type="range" class="sl" min="0" max="200000" step="1000" value="30000" id="sl-asset"></div>
-      <input type="text" class="sl-input" id="in-asset" value="3" placeholder="3" style="width:60px" inputmode="decimal">
+      <div class="sl-wrap"><input type="range" class="sl" min="0" max="200000" step="1000" value="30000" id="sl-asset" aria-label="보유 자산 슬라이더"></div>
+      <input type="text" class="sl-input" id="in-asset" aria-label="보유 자산 억 단위 입력" value="3" placeholder="3" style="width:60px" inputmode="decimal">
       <span class="sl-unit">억</span>
     </div>
     <div class="sl-row">
       <div class="sl-label">연 소득</div>
-      <div class="sl-wrap"><input type="range" class="sl" min="0" max="50000" step="500" value="6000" id="sl-income"></div>
-      <input type="text" class="sl-input" id="in-income" value="6000" placeholder="6000" style="width:68px" inputmode="numeric">
+      <div class="sl-wrap"><input type="range" class="sl" min="0" max="50000" step="500" value="6000" id="sl-income" aria-label="연 소득 슬라이더"></div>
+      <input type="text" class="sl-input" id="in-income" aria-label="연 소득 만원 단위 입력" value="6000" placeholder="6000" style="width:68px" inputmode="numeric">
       <span class="sl-unit">만원</span>
     </div>
     <div class="sl-row" style="margin-bottom:0">
       <div class="sl-label">금리</div>
-      <div class="sl-wrap"><input type="range" class="sl" min="1" max="8" step="0.1" value="3.6" id="sl-rate"></div>
-      <input type="text" class="sl-input" id="in-rate" value="3.6" placeholder="3.6" style="width:52px" inputmode="decimal">
+      <div class="sl-wrap"><input type="range" class="sl" min="1" max="8" step="0.1" value="3.6" id="sl-rate" aria-label="금리 슬라이더"></div>
+      <input type="text" class="sl-input" id="in-rate" aria-label="금리 퍼센트 입력" value="3.6" placeholder="3.6" style="width:52px" inputmode="decimal">
       <span class="sl-unit">%</span>
     </div>
   </div>
@@ -452,7 +524,7 @@ textarea.qa-input{min-height:72px;resize:vertical}
       <div class="pb-item"><div class="pb-label">대출 가능</div><div class="pb-val" style="color:var(--blue)" id="pbLoan">—</div></div>
       <div class="pb-item"><div class="pb-label">월 상환액</div><div class="pb-val" style="color:var(--muted)" id="pbMonthly">—</div></div>
     </div>
-    <div id="powerNote" style="font-size:10px;color:var(--muted);margin-top:10px;line-height:1.5"></div>
+    <div id="powerNote" style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5"></div>
   </div>
   </div>
 
@@ -462,8 +534,8 @@ textarea.qa-input{min-height:72px;resize:vertical}
     <div class="ob-card-title"><span>🔑</span> 전세 보증금 예산</div>
     <div class="sl-row">
       <div class="sl-label">보증금</div>
-      <div class="sl-wrap"><input type="range" class="sl" min="0" max="200000" step="1000" value="30000" id="sl-rentBudget"></div>
-      <input type="text" class="sl-input" id="in-rentBudget" value="3" placeholder="3" style="width:60px" inputmode="decimal">
+      <div class="sl-wrap"><input type="range" class="sl" min="0" max="200000" step="1000" value="30000" id="sl-rentBudget" aria-label="전세 보증금 슬라이더"></div>
+      <input type="text" class="sl-input" id="in-rentBudget" aria-label="전세 보증금 억 단위 입력" value="3" placeholder="3" style="width:60px" inputmode="decimal">
       <span class="sl-unit">억</span>
     </div>
     <div style="margin-top:10px;padding:10px;background:rgba(96,165,250,.08);border-radius:10px;border:1px solid rgba(96,165,250,.2)">
@@ -477,6 +549,7 @@ textarea.qa-input{min-height:72px;resize:vertical}
   </div>
   </div>
 
+  <div class="group-head"><span class="group-num">3</span><span class="group-title">선호 조건</span><span class="group-desc">평수와 지역</span></div>
   <div class="ob-step-label">STEP 4 · 선호 평수</div>
   <div class="ob-card">
     <div class="ob-card-title"><span>📐</span> 원하는 평수 선택</div>
@@ -511,8 +584,8 @@ textarea.qa-input{min-height:72px;resize:vertical}
   <div class="ob-card">
     <div class="ob-card-title"><span>🏢</span> 직장 위치 (통근 시간 반영)</div>
     <div style="display:flex;gap:8px;margin-top:4px">
-      <input id="workplaceInput" type="text" placeholder="예: 강남역, 여의도, 판교" style="flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 14px;font-size:13px;outline:none" />
-      <select id="commuteTime" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px;font-size:12px;cursor:pointer">
+      <input id="workplaceInput" type="text" aria-label="직장 위치" placeholder="예: 강남역, 여의도, 판교" style="flex:1;min-height:46px;font-size:16px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 14px;outline:none" />
+      <select id="commuteTime" aria-label="희망 통근 시간" style="min-height:46px;font-size:16px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px;cursor:pointer">
         <option value="30">30분 이내</option>
         <option value="60" selected>1시간 이내</option>
         <option value="90">1시간 30분</option>
@@ -594,21 +667,8 @@ textarea.qa-input{min-height:72px;resize:vertical}
 
   </div>
 
-  <!-- AI 최적 단지 추천 (메인 CTA) -->
-  <button id="aiRecommendBtn" onclick="runAiRecommend()" style="width:100%;padding:18px;border-radius:16px;border:none;background:linear-gradient(135deg,rgba(232,200,122,.25),rgba(232,200,122,.1));color:var(--gold);font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(232,200,122,.4);margin-bottom:10px">
-    <span style="font-size:22px">✨</span> AI가 최적의 단지 1개 추천해줘
-  </button>
-
-  <button class="cta-btn" id="ctaBtn" style="background:rgba(255,255,255,.06);color:var(--muted);font-size:13px;padding:13px;border:1px solid var(--border)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-    직접 탐색하기 (전체 추천 목록)
-  </button>
-
-  <!-- AI 추천 결과 -->
-  <div id="aiRecommendResult" style="display:none;margin-top:12px;background:var(--card);border-radius:16px;padding:20px;border:1px solid var(--border2)"></div>
-
-  <!-- 최근 추천 내역 -->
-  <div id="aiRecentHistory" style="display:none;margin-top:8px"></div>
+    </div>
+  </details>
   <p class="disclaimer">실거래 데이터 기반 참고용 정보이며, 매수·대출 판단의 책임은 이용자에게 있어요. 대출 가능 금액은 규제에 따라 다를 수 있으니 은행에서 확인하세요.</p>
 </div>
 </div>
@@ -630,14 +690,14 @@ textarea.qa-input{min-height:72px;resize:vertical}
   </div>
 
   <!-- 뷰 전환 탭 -->
-  <div style="display:flex;gap:6px;margin-bottom:10px">
-    <button id="viewList" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--gold);background:rgba(232,200,122,.15);color:var(--gold);font-size:12px;font-weight:600;cursor:pointer">≡ 목록</button>
-    <button id="viewMap" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer">🗺 지도</button>
+  <div class="view-toggle" role="group" aria-label="보기 방식">
+    <button id="viewList" aria-pressed="true" style="border:1px solid var(--gold);background:rgba(232,200,122,.15);color:var(--gold)">≡ 목록으로 보기</button>
+    <button id="viewMap" aria-pressed="false" style="border:1px solid var(--border2);background:transparent;color:var(--muted)">🗺 지도로 보기</button>
   </div>
 
-  <!-- 통합 필터 바 (목록+지도 공유) -->
-  <div style="display:flex;gap:6px;margin-bottom:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;mask-image:linear-gradient(to right, black calc(100% - 24px), transparent 100%);-webkit-mask-image:linear-gradient(to right, black calc(100% - 24px), transparent 100%)">
-    <select id="filterSido" onchange="onFilterSidoChange()" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer;flex-shrink:0">
+  <!-- 통합 필터 바 (목록+지도 공유): 주요 필터만 먼저, 나머지는 접기 -->
+  <div class="filter-bar">
+    <select id="filterSido" aria-label="지역 선택" onchange="onFilterSidoChange()">
       <option value="서울">서울</option>
       <option value="경기">경기</option>
       <option value="인천">인천</option>
@@ -649,17 +709,28 @@ textarea.qa-input{min-height:72px;resize:vertical}
       <option value="세종">세종</option>
       <option value="강원">강원</option>
     </select>
-    <select id="filterSigungu" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer;flex-shrink:0">
+    <select id="filterSigungu" aria-label="구 선택">
       <option value="">전체 구</option>
     </select>
-    <select id="filterSize" onchange="onFilterChange()" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer;flex-shrink:0">
+    <select id="sortBy" aria-label="정렬 방식" onchange="onFilterChange()" >
+      <option value="score_desc">점수 높은순</option>
+      <option value="price_asc">가격 낮은순</option>
+      <option value="price_desc">가격 높은순</option>
+      <option value="jsr_desc">전세가율 높은순</option>
+      <option value="count_desc">거래량 많은순</option>
+    </select>
+    <button id="filterCanBuy" aria-pressed="false" onclick="toggleCanBuyFilter()">입력한 예산 안 단지만</button>
+  </div>
+  <button type="button" class="filter-toggle" id="filterMoreToggle" aria-expanded="false" onclick="toggleFilterMore()">필터 더 보기 (평수 · 가격 · 단지 규모) ▾</button>
+  <div class="filter-more" id="filterMore">
+    <select id="filterSize" aria-label="평수 필터" onchange="onFilterChange()">
       <option value="">전체</option>
       <option value="s59">20평대 이하</option>
       <option value="s84">30평대 (84㎡)</option>
       <option value="s114">40평대 (114㎡)</option>
       <option value="s115">50평대 이상</option>
     </select>
-    <select id="filterBudget" onchange="onFilterChange()" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer;flex-shrink:0">
+    <select id="filterBudget" aria-label="가격 필터" onchange="onFilterChange()">
       <option value="">전체 가격</option>
       <option value="5">5억 이하</option>
       <option value="10">10억 이하</option>
@@ -667,24 +738,17 @@ textarea.qa-input{min-height:72px;resize:vertical}
       <option value="30">30억 이하</option>
       <option value="50">50억 이하</option>
     </select>
-    <select id="filterMinCount" onchange="onFilterChange()" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer;flex-shrink:0">
+    <select id="filterMinCount" aria-label="단지 규모 필터" onchange="onFilterChange()">
       <option value="0">단지 규모 무관</option>
       <option value="3">소규모 제외(3건↑)</option>
       <option value="5" selected>중소형 이상(5건↑)</option>
       <option value="10">대단지(10건↑)</option>
     </select>
-    <select id="sortBy" onchange="onFilterChange()"  style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer;flex-shrink:0">
-      <option value="score_desc">점수 높은순</option>
-      <option value="price_asc">가격 낮은순</option>
-      <option value="price_desc">가격 높은순</option>
-      <option value="jsr_desc">전세가율 높은순</option>
-      <option value="count_desc">거래량 많은순</option>
-    </select>
-    <button id="filterCanBuy" onclick="toggleCanBuyFilter()" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:none;color:var(--muted);font-size:11px;cursor:pointer;flex-shrink:0;white-space:nowrap">구매가능만</button>
+    <button type="button" onclick="resetRecFilters()">필터 초기화</button>
   </div>
 
   <!-- 결과 수 -->
-  <div id="recCount" style="font-size:11px;color:var(--muted);margin-bottom:8px"></div>
+  <div id="recCount" class="result-count" role="status"></div>
 
   <!-- 목록 뷰 -->
   <div id="recList"></div>
@@ -701,7 +765,7 @@ textarea.qa-input{min-height:72px;resize:vertical}
         <div class="map-loading-bar"><div id="mapLoadingFill"></div></div>
       </div>
     </div>
-    <div style="display:flex;gap:12px;font-size:11px;color:var(--muted);margin-bottom:12px;justify-content:center">
+    <div style="display:flex;gap:12px;font-size:12px;color:var(--muted);margin-bottom:12px;justify-content:center;flex-wrap:wrap">
       <span>🟢 70점 이상</span><span>🟡 50~69점</span><span>🔴 49점 이하</span>
     </div>
     <div id="mapAptList" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -711,12 +775,14 @@ textarea.qa-input{min-height:72px;resize:vertical}
 
 <div class="page" id="page-mkt">
 <div class="mkt-page">
-  <div style="font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px">시장 현황</div>
-  <div style="font-size:11px;color:var(--muted);margin-bottom:12px">국토교통부 실거래가 신고 자료 · <span id="mktDataDate" style="color:var(--gold)">조회 기간 확인 중</span></div>
+  <div class="page-title">시장 현황</div>
+  <div class="page-sub">국토교통부 실거래가 신고 자료 기준이에요. 신고까지 시차가 있어 현재 시세와 다를 수 있어요.<br><span id="mktDataDate" style="color:var(--gold)">조회 기간 확인 중</span></div>
+
+  <div id="mktSummary" class="card" style="margin-bottom:12px;padding:16px 18px;font-size:14px;line-height:1.7">시장 상황을 불러오는 중이에요…</div>
 
   <!-- 지역 선택 -->
-  <div style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;mask-image:linear-gradient(to right, black calc(100% - 24px), transparent 100%);-webkit-mask-image:linear-gradient(to right, black calc(100% - 24px), transparent 100%)">
-    <select id="mktSido" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;flex-shrink:0">
+  <div class="filter-bar">
+    <select id="mktSido" aria-label="시장 지역 선택">
       <option value="sido">서울 전체</option>
       <option value="11680">강남구</option>
       <option value="11650">서초구</option>
@@ -745,18 +811,19 @@ textarea.qa-input{min-height:72px;resize:vertical}
       <option value="11260">중랑구</option>
       <option value="11305">강북구</option>
     </select>
-    <select id="mktPeriodFrom" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;flex-shrink:0">
+    <select id="mktPeriodFrom" aria-label="조회 시작 기간">
     </select>
-    <span style="color:var(--muted);font-size:12px;flex-shrink:0">~</span>
-    <select id="mktPeriodTo" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;flex-shrink:0">
+
+    <select id="mktPeriodTo" aria-label="조회 종료 기간">
     </select>
-    <select id="mktSort" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;flex-shrink:0">
+    <select id="mktSort" aria-label="시장 정렬 방식">
       <option value="price">가격 높은순</option>
       <option value="count">거래량 많은순</option>
       <option value="jsr">전세가율 높은순</option>
     </select>
   </div>
 
+  <div class="section-head">한눈에 보기</div>
   <div class="metrics">
     <div class="mc"><div class="mc-label">기준금리</div><div class="mc-val" id="mRate">—</div></div>
     <div class="mc"><div class="mc-label">평균 실거래가</div><div class="mc-val" id="mAvg">—</div></div>
@@ -766,7 +833,7 @@ textarea.qa-input{min-height:72px;resize:vertical}
 
   <div class="card" style="margin-top:12px">
     <div class="card-title" id="mktCardTitle"><strong>실거래 TOP 단지</strong></div>
-    <table style="width:100%;border-collapse:collapse;font-size:12px">
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:340px">
       <thead>
         <tr style="color:var(--muted);font-size:10px;border-bottom:1px solid var(--border)">
           <th style="text-align:left;padding:8px 4px">단지</th>
@@ -777,12 +844,12 @@ textarea.qa-input{min-height:72px;resize:vertical}
         </tr>
       </thead>
       <tbody id="mktTbody"></tbody>
-    </table>
+    </table></div>
   </div>
 
   <!-- 신고가/신저가 -->
   <div style="margin-top:16px">
-    <div style="font-size:13px;font-weight:700;margin-bottom:10px">📊 신고가 · 신저가 <span style="font-size:10px;color:var(--muted);font-weight:400">전월 대비 1년 전 비교</span></div>
+    <div class="section-head">신고가 · 신저가 <small>전월 대비 1년 전 비교 · 거래가 적은 단지는 왜곡될 수 있어요</small></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="card" style="padding:12px">
         <div style="font-size:11px;font-weight:700;color:var(--up);margin-bottom:8px">🔺 신고가 경신</div>
@@ -797,7 +864,7 @@ textarea.qa-input{min-height:72px;resize:vertical}
 
   <!-- 최근 7일 신고 거래 -->
   <div style="margin-top:16px">
-    <div style="font-size:13px;font-weight:700;margin-bottom:10px">🆕 최근 신고 거래 <span style="font-size:10px;color:var(--muted);font-weight:400">7일 이내 신고된 실거래</span></div>
+    <div class="section-head">최근 신고 거래 <small>7일 이내 신고된 실거래</small></div>
     <div class="card" style="padding:0">
       <div id="mktRecentList"><div style="color:var(--muted);font-size:11px;text-align:center;padding:20px">로딩 중...</div></div>
     </div>
@@ -808,8 +875,10 @@ textarea.qa-input{min-height:72px;resize:vertical}
 
 <div class="page" id="page-timing">
 <div class="mkt-page">
-  <div style="font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px">매수 타이밍</div>
-  <div style="font-size:11px;color:var(--muted);margin-bottom:14px">거시경제 지표로 보는 지금 집 사도 될까요?</div>
+  <div class="page-title">매수 타이밍</div>
+  <div class="page-sub">거시경제 지표를 모은 참고 신호예요. 점수만으로 매수를 결정하지 마세요.</div>
+  <div id="timingSummary" class="card" style="margin-bottom:12px;padding:16px 18px;font-size:14px;line-height:1.7">지금 시장 분위기를 살펴보는 중이에요…</div>
+  <div class="section-head">참고 신호 요약 <small>지표 방향을 한 숫자로 요약한 값</small></div>
 
   <!-- 종합 판단 -->
   <div id="timingVerdict" class="card" style="margin-bottom:12px;padding:20px">
@@ -827,63 +896,65 @@ textarea.qa-input{min-height:72px;resize:vertical}
 
   <!-- 쉬운 설명 -->
   <div class="card" style="margin-bottom:12px">
-    <div style="font-size:12px;font-weight:700;margin-bottom:10px">🤔 지금 집을 사면 어떨까요?</div>
+    <div style="font-size:15px;font-weight:800;margin-bottom:10px">🤔 지금 집을 사면 어떨까요?</div>
     <div id="timingExplain" style="font-size:12px;line-height:1.9;color:var(--muted)">분석 중...</div>
   </div>
 
   <!-- 점수 이유 -->
+  <div class="section-head">지표별 분석 <small>점수를 만든 근거</small></div>
   <div class="card" style="margin-bottom:12px">
-    <div style="font-size:12px;font-weight:700;margin-bottom:10px">📋 지표별 분석</div>
     <div id="timingReasons"></div>
   </div>
 
   <!-- 매수 전환 시나리오 -->
   <div class="card" style="margin-bottom:12px">
-    <div style="font-size:12px;font-weight:700;margin-bottom:10px">🎯 언제 사는 게 좋을까요?</div>
+    <div style="font-size:15px;font-weight:800;margin-bottom:10px">🎯 언제 사는 게 좋을까요?</div>
     <div id="timingScenario"></div>
   </div>
 
+  <div class="section-head">주요 지표 <small>금리·물가·환율 등</small></div>
   <!-- 지표 그리드 -->
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
     <div class="card" style="padding:12px">
       <div style="font-size:10px;color:var(--muted);margin-bottom:4px">🏦 기준금리</div>
       <div id="tmRate" style="font-size:20px;font-weight:700;color:var(--gold)">—</div>
       <div id="tmRateTrend" style="font-size:10px;margin-top:2px"></div>
-      <div id="tmRateDate" style="font-size:9px;color:var(--muted);margin-top:3px"></div>
+      <div id="tmRateDate" style="font-size:11px;color:var(--muted);margin-top:3px"></div>
     </div>
     <div class="card" style="padding:12px">
       <div style="font-size:10px;color:var(--muted);margin-bottom:4px">📈 소비자물가(YoY)</div>
       <div id="tmCpi" style="font-size:20px;font-weight:700">—</div>
       <div id="tmCpiTrend" style="font-size:10px;margin-top:2px"></div>
-      <div id="tmCpiDate" style="font-size:9px;color:var(--muted);margin-top:3px"></div>
+      <div id="tmCpiDate" style="font-size:11px;color:var(--muted);margin-top:3px"></div>
     </div>
     <div class="card" style="padding:12px">
       <div style="font-size:10px;color:var(--muted);margin-bottom:4px">💵 원/달러 환율</div>
       <div id="tmUsd" style="font-size:20px;font-weight:700">—</div>
       <div id="tmUsdTrend" style="font-size:10px;margin-top:2px"></div>
-      <div id="tmUsdDate" style="font-size:9px;color:var(--muted);margin-top:3px"></div>
+      <div id="tmUsdDate" style="font-size:11px;color:var(--muted);margin-top:3px"></div>
     </div>
     <div class="card" style="padding:12px">
       <div style="font-size:10px;color:var(--muted);margin-bottom:4px">💰 M2 통화량</div>
       <div id="tmM2Abs" style="font-size:14px;font-weight:700;color:var(--text)">—</div>
       <div id="tmM2" style="font-size:13px;font-weight:600;margin-top:2px">—</div>
       <div id="tmM2Trend" style="font-size:10px;margin-top:2px"></div>
-      <div id="tmM2Date" style="font-size:9px;color:var(--muted);margin-top:3px"></div>
+      <div id="tmM2Date" style="font-size:11px;color:var(--muted);margin-top:3px"></div>
     </div>
     <div class="card" style="padding:12px">
       <div style="font-size:10px;color:var(--muted);margin-bottom:4px">🏦 예금금리(1년)</div>
       <div id="tmDeposit" style="font-size:20px;font-weight:700">—</div>
       <div id="tmDepositTrend" style="font-size:10px;margin-top:2px"></div>
-      <div id="tmDepositDate" style="font-size:9px;color:var(--muted);margin-top:3px"></div>
+      <div id="tmDepositDate" style="font-size:11px;color:var(--muted);margin-top:3px"></div>
     </div>
     <div class="card" style="padding:12px">
       <div style="font-size:10px;color:var(--muted);margin-bottom:4px">🏠 주담대금리(변동)</div>
       <div id="tmMortgage" style="font-size:20px;font-weight:700">—</div>
       <div id="tmMortgageTrend" style="font-size:10px;margin-top:2px"></div>
-      <div id="tmMortgageDate" style="font-size:9px;color:var(--muted);margin-top:3px"></div>
+      <div id="tmMortgageDate" style="font-size:11px;color:var(--muted);margin-top:3px"></div>
     </div>
   </div>
 
+  <details class="fold"><summary>추이 차트 보기</summary><div class="fold-body">
   <!-- 차트들 -->
   <div class="card" style="margin-bottom:12px">
     <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:8px">📉 기준금리 추이 (2년)</div>
@@ -898,6 +969,8 @@ textarea.qa-input{min-height:72px;resize:vertical}
     <div style="position:relative;height:120px"><canvas id="tmUsdChart"></canvas></div>
   </div>
 
+  </div></details>
+  <details class="fold"><summary>다른 투자와 비교하기</summary><div class="fold-body">
   <!-- 투자자산 비교 -->
   <div class="card" style="margin-bottom:12px">
     <div style="font-size:12px;font-weight:700;margin-bottom:10px">💹 부동산 vs 다른 투자</div>
@@ -906,17 +979,19 @@ textarea.qa-input{min-height:72px;resize:vertical}
 
   <!-- 주요 지수 -->
   <div class="card" style="margin-bottom:12px">
-    <div style="font-size:12px;font-weight:700;margin-bottom:10px">📈 주요 지수 · 자산 (실시간)</div>
+    <div style="font-size:12px;font-weight:700;margin-bottom:10px">📈 주요 지수 · 자산</div>
     <div id="tmStocks" style="display:flex;flex-direction:column;gap:6px">
       <div style="color:var(--muted);font-size:12px;text-align:center;padding:12px">로딩 중...</div>
     </div>
   </div>
 
+  </div></details>
+  <details class="fold"><summary>분양 공급물량 보기</summary><div class="fold-body">
   <!-- 공급물량 -->
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <div style="font-size:12px;font-weight:700">🏗️ 지역별 분양 공급물량</div>
-      <select id="supplyRegion" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 8px;font-size:11px">
+      <select id="supplyRegion" aria-label="분양 공급 지역" style="min-height:44px;font-size:16px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:8px 10px">
         <option value="서울">서울</option>
         <option value="경기">경기</option>
         <option value="인천">인천</option>
@@ -937,15 +1012,16 @@ textarea.qa-input{min-height:72px;resize:vertical}
       </select>
     </div>
     <div id="tmSupply" style="display:flex;flex-direction:column;gap:6px">
-      <div style="color:var(--muted);font-size:12px;text-align:center;padding:12px">로딩 중...</div>
+      <div style="color:var(--muted);font-size:13px;text-align:center;padding:12px">로딩 중...</div>
     </div>
   </div>
+  </div></details>
 </div>
 </div>
 <div class="page" id="page-fav">
 <div class="fav-page">
-  <div style="font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px">관심 단지</div>
-  <div style="font-size:11px;color:var(--muted);margin-bottom:10px">즐겨찾기한 등록 아파트 · 2개 선택 후 비교 가능</div>
+  <div class="page-title">관심 단지</div>
+  <div class="page-sub">저장한 단지를 모아보고, 2개를 골라 나란히 비교할 수 있어요.</div>
   <div id="compareBar" style="display:none;background:var(--bg3);border-radius:12px;padding:10px 14px;margin-bottom:12px;align-items:center;justify-content:space-between">
     <div style="font-size:12px;color:var(--muted)"><span id="compareCount">0</span>개 선택됨</div>
     <button onclick="openCompare()" id="compareBtn" style="padding:8px 16px;border-radius:8px;border:none;background:var(--gold);color:#111;font-size:12px;font-weight:700;cursor:pointer;opacity:.4" disabled>비교하기</button>
@@ -1341,10 +1417,19 @@ function updateSliderUI() {
   if($('powerSub'))  $('powerSub').textContent  = `자산 ${fmtPower(state.asset*10000)} + 대출 ${fmtPower(state.maxLoan*10000)}`
   const zone = userZone(), t = loanTerms(zone)
   if($('firstTimeRow')) $('firstTimeRow').style.display = state.houseCount ? 'none' : 'flex'
-  if($('powerNote')) $('powerNote').textContent = t.ltv === 0
+  if($('powerNote')) $('powerNote').textContent = (t.ltv === 0
     ? '수도권에서 집이 있으면 추가 구입 대출이 안 돼요'
-    : `${ZONE_LABEL[zone]} 기준 · 집값의 ${Math.round(t.ltv*100)}%까지${t.capital ? ' · 총액 최대 6억' : ''} · 스트레스 금리 +${t.stress}%p`
+    : `${ZONE_LABEL[zone]} 기준 · 집값의 ${Math.round(t.ltv*100)}%까지${t.capital ? ' · 총액 최대 6억' : ''} · 스트레스 금리 +${t.stress}%p`)
+    + ' · 기존 대출과 취득세·중개보수 등 부대비용은 반영되지 않았어요'
   saveUserState()
+  const cs = $('condSummary')
+  if(cs) {
+    const sizeLabel = (state.sizes||[]).includes('all') ? '평수 상관없음' : (state.sizes||[]).map(v=>v+'평대').join('·')
+    const chips = appMode === 'rent'
+      ? [`📍 ${(state.regions||[]).join('·')}`, `📐 ${sizeLabel}`, `🔑 보증금 ${fmtPower(state.rentBudget*10000)}`]
+      : [`📍 ${(state.regions||[]).join('·')}`, `📐 ${sizeLabel}`, `💰 살 수 있는 집값 약 ${fmtPower(state.power*10000)}`]
+    cs.innerHTML = chips.map(c=>`<span style="background:rgba(255,122,89,.12);border:1px solid rgba(255,122,89,.3);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600">${c}</span>`).join('')
+  }
 }
 
 /* ── 베타 피드백 (Supabase feedback 테이블에 저장, 쓰기만 허용) ── */
@@ -1482,9 +1567,10 @@ function toggleMoreConds() {
 /* ── 네비 ── */
 function navTo(p) {
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'))
-  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('active'))
+  document.querySelectorAll('.nb').forEach(x=>{ x.classList.remove('active'); x.removeAttribute('aria-current') })
   $('page-'+p)?.classList.add('active')
   $('nb-'+p)?.classList.add('active')
+  $('nb-'+p)?.setAttribute('aria-current','page')
   document.querySelector('.scroll')?.scrollTop && (document.querySelector('.scroll').scrollTop=0)
   if(p==='rec') goToRec()
   if(p==='fav') renderFavs()
@@ -1502,13 +1588,13 @@ function toggleSearch() {
 }
 function clearSearch() {
   if($('sInput')) $('sInput').value = ''
-  const cl = $('sClear'); if(cl) cl.style.display='none'
+  const cl = $('sClearBtn'); if(cl) cl.style.display='none'
   const r  = $('sRes');   if(r)  { r.classList.remove('open'); r.innerHTML='' }
 }
 
 let _st = null
 function onSearch(v) {
-  const cl=$('sClear'), r=$('sRes')
+  const cl=$('sClearBtn'), r=$('sRes')
   if(cl) cl.style.display = v?'block':'none'
   if(!v) { r?.classList.remove('open'); return }
   if(r) { r.classList.add('open'); r.innerHTML='<div style="padding:12px;font-size:12px;color:var(--muted);text-align:center">검색 중...</div>' }
@@ -2943,6 +3029,110 @@ ${aptAnalysis.map((a,i) => `${i+1}. ${a.name} (${a.sigungu})
   }
 }
 
+// 대화형 인트로: 챗봇이 묻고 답을 실제 조건(state)에 반영
+let _chatLog = []
+let _chatStep = 'purpose'
+const CHAT_QUESTIONS = {
+  purpose: { q:'안녕하세요, 집담이에요. 🏠<br>어떤 집을 찾고 계세요?', choices:[
+    {label:'살 집을 사고 싶어요', value:'live'}, {label:'투자 목적으로 보고 있어요', value:'invest'}, {label:'전세로 살 집을 찾아요', value:'rent'} ]},
+  house: { q:'지금 가지고 계신 집이 있나요?', choices:[
+    {label:'없어요, 처음 사요', value:0}, {label:'1채 있어요', value:1} ]},
+  asset: { q:'집 사는 데 쓸 수 있는 돈은 어느 정도예요?<br><span style="color:var(--muted)">예금·현금 등 바로 쓸 수 있는 돈 기준이에요.</span>', choices:[
+    {label:'1억 원 이하', value:10000}, {label:'3억 원쯤', value:30000}, {label:'5억 원쯤', value:50000}, {label:'10억 원 이상', value:100000} ]},
+  income: { q:'연소득은 어느 정도예요?<br><span style="color:var(--muted)">대출 가능 금액을 계산할 때 써요.</span>', choices:[
+    {label:'3천만 원쯤', value:3000}, {label:'6천만 원쯤', value:6000}, {label:'1억 원쯤', value:10000}, {label:'1억 5천만 원 이상', value:15000} ]},
+  rentBudget: { q:'전세 보증금은 어느 정도까지 생각하세요?', choices:[
+    {label:'1억 원 이하', value:10000}, {label:'3억 원쯤', value:30000}, {label:'5억 원쯤', value:50000}, {label:'7억 원 이상', value:70000} ]},
+  size: { q:'어느 정도 크기의 집이 좋으세요?', choices:[
+    {label:'20평대 (59㎡)', value:'20'}, {label:'30평대 (84㎡)', value:'30'}, {label:'40평대 (112㎡)', value:'40'}, {label:'상관없어요', value:'all'} ]},
+  region: { q:'주로 어느 지역을 보고 계세요?', choices:[
+    {label:'서울', value:'서울'}, {label:'경기', value:'경기'}, {label:'인천', value:'인천'}, {label:'부산', value:'부산'}, {label:'대구', value:'대구'}, {label:'대전', value:'대전'} ]},
+}
+function chatBubble(html, mine) {
+  return `<div style="align-self:${mine?'flex-end':'flex-start'};max-width:92%;background:${mine?'rgba(232,200,122,.18)':'var(--bg3)'};border:1px solid ${mine?'rgba(232,200,122,.4)':'var(--border)'};border-radius:${mine?'16px 4px 16px 16px':'4px 16px 16px 16px'};padding:12px 14px;font-size:14px;line-height:1.65">${html}</div>`
+}
+function renderChat() {
+  const chat = $('introChat'), box = $('introChoices')
+  if(!chat || !box) return
+  chat.innerHTML = _chatLog.map(m => chatBubble(m.html, m.mine)).join('')
+  chat.scrollTop = chat.scrollHeight
+  const step = CHAT_QUESTIONS[_chatStep]
+  if(step) {
+    box.innerHTML = step.choices.map((c,i) =>
+      `<button onclick="chatAnswer(${i})" style="background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:999px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer">${c.label}</button>`).join('')
+  } else {
+    box.innerHTML = `
+      <button onclick="chatFinish(true)" style="flex:1;background:var(--gold);border:none;color:#fff;border-radius:14px;padding:15px;font-size:15px;font-weight:700;cursor:pointer">AI 추천 단지 보여줘</button>
+      <button onclick="chatFinish(false)" style="flex:1;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:14px;padding:15px;font-size:15px;font-weight:600;cursor:pointer">조건 더 다듬기</button>`
+  }
+}
+function chatAsk(step) {
+  _chatStep = step
+  _chatLog.push({html: CHAT_QUESTIONS[step].q, mine:false})
+  renderChat()
+}
+function chatAnswer(i) {
+  const step = CHAT_QUESTIONS[_chatStep]
+  if(!step) return
+  const choice = step.choices[i]
+  _chatLog.push({html: choice.label, mine:true})
+  if(_chatStep === 'purpose') {
+    if(choice.value === 'rent') { setMode('rent'); chatAsk('rentBudget') }
+    else { setMode('buy'); state.purpose = choice.value; chatAsk('house') }
+  }
+  else if(_chatStep === 'house') { state.houseCount = choice.value; chatAsk('asset') }
+  else if(_chatStep === 'asset') { state.asset = choice.value; chatAsk('income') }
+  else if(_chatStep === 'income') { state.income = choice.value; chatAsk('size') }
+  else if(_chatStep === 'rentBudget') { state.rentBudget = choice.value; chatAsk('size') }
+  else if(_chatStep === 'size') { state.sizes = [choice.value]; chatAsk('region') }
+  else if(_chatStep === 'region') {
+    state.regions = [choice.value]
+    applyChatConditions()
+    _chatStep = 'done'
+    const summary = appMode === 'rent'
+      ? `좋아요, 조건을 반영했어요. 보증금 <strong>${fmtPower(state.rentBudget*10000)}</strong> 안에서 ${state.regions[0]} 지역 전세 후보를 추려드릴게요.`
+      : `좋아요, 조건을 반영했어요. 지금 조건이면 대출까지 포함해 <strong>${fmtPower(state.power*10000)}</strong> 정도 집까지 볼 수 있어요.<br><span style="color:var(--muted)">기존 대출과 취득세·중개보수 같은 부대비용은 빠져 있으니 참고만 해주세요.</span>`
+    _chatLog.push({html: summary, mine:false})
+    renderChat()
+  }
+  saveUserState()
+}
+function applyChatConditions() {
+  // 슬라이더와 칩 화면을 챗봇 답과 동기화
+  if($('sl-asset')) $('sl-asset').value = state.asset
+  if($('sl-income')) $('sl-income').value = state.income
+  document.querySelectorAll('[data-purpose]').forEach(c=>c.classList.toggle('on', c.dataset.purpose===(state.purpose||'live')))
+  document.querySelectorAll('[data-h]').forEach(c=>c.classList.toggle('on', parseInt(c.dataset.h)===state.houseCount))
+  document.querySelectorAll('#regionChips button').forEach(c=>c.classList.toggle('on', (state.regions||[]).includes(c.dataset.r)))
+  document.querySelectorAll('#sizeChips button').forEach(c=>c.classList.toggle('on', (state.sizes||[]).includes(c.dataset.s)))
+  updateSliderUI()
+  if(appMode === 'rent') updateRentBudget()
+  saveUserState()
+}
+async function chatFinish(showAiPick) {
+  closeOnboarding()
+  if(!showAiPick) return
+  // 추천 목록이 아니라 AI 추천 단지를 먼저 보여준다
+  await runAiRecommend()
+  const result = $('aiRecommendResult')
+  if(result) {
+    result.scrollIntoView({behavior:'smooth', block:'start'})
+    if(!result.querySelector('.browse-more-btn')) {
+      const btn = document.createElement('button')
+      btn.className = 'browse-more-btn'
+      btn.textContent = '마음에 안 들어요 · 다른 추천 단지도 볼래요'
+      btn.style.cssText = 'width:100%;margin-top:14px;padding:14px;border-radius:14px;border:1.5px dashed var(--border2);background:none;color:var(--text);font-size:14px;font-weight:600;cursor:pointer'
+      btn.addEventListener('click', ()=>goToRec())
+      result.appendChild(btn)
+    }
+  }
+}
+function openOnboarding() {
+  _chatLog = []
+  const el = $('onboardingOverlay')
+  if(el) { el.style.display='flex'; el.style.opacity='0'; requestAnimationFrame(()=>{ el.style.opacity='1'; el.style.transition='opacity .3s' }) }
+  chatAsk('purpose')
+}
 function closeOnboarding() {
   const el = $('onboardingOverlay')
   if(el) { el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.style.display='none',300) }
@@ -2958,8 +3148,8 @@ function setMode(mode) {
 
   // 토글 버튼 스타일
   const buyBtn = $('modeBuy'), rentBtn = $('modeRent')
-  if(buyBtn) { buyBtn.style.background = isBuy ? 'var(--gold)' : 'none'; buyBtn.style.color = isBuy ? '#111' : 'var(--muted)' }
-  if(rentBtn) { rentBtn.style.background = !isBuy ? '#60a5fa' : 'none'; rentBtn.style.color = !isBuy ? '#111' : 'var(--muted)' }
+  if(buyBtn) { buyBtn.style.background = isBuy ? 'var(--gold)' : 'none'; buyBtn.style.color = isBuy ? '#111' : 'var(--muted)'; buyBtn.setAttribute('aria-pressed', String(isBuy)) }
+  if(rentBtn) { rentBtn.style.background = !isBuy ? '#60a5fa' : 'none'; rentBtn.style.color = !isBuy ? '#111' : 'var(--muted)'; rentBtn.setAttribute('aria-pressed', String(!isBuy)) }
 
   // 로고 서브 텍스트
   const sub = $('logoSub')
@@ -2968,9 +3158,9 @@ function setMode(mode) {
   // 히어로 문구 + STEP1 라벨 (매수/전세 모드별)
   const heroTitle = $('heroTitle'), heroSub = $('heroSub')
   if(heroTitle) heroTitle.textContent = isBuy ? '지금 살까, 말까?' : '지금 전세 들어갈까?'
-  if(heroSub) heroSub.innerHTML = isBuy
-    ? '내 예산에 맞는 단지를 AI가 골라드려요'
-    : '내 예산에 맞는 전세 단지를 AI가 골라드려요'
+  if(heroSub) heroSub.textContent = isBuy
+    ? '조건을 입력하면 예산 안에서 볼 만한 단지를 추려드려요'
+    : '조건을 입력하면 보증금 예산 안에서 볼 만한 전세 단지를 추려드려요'
   const step1Label = $('step1Label')
   if(step1Label) step1Label.textContent = isBuy ? 'STEP 1 · 매수 목적' : 'STEP 1 · 거주 목적'
   const purposeCardTitle = $('purposeCardTitle')
@@ -2986,7 +3176,7 @@ function setMode(mode) {
   // CTA 버튼 텍스트
   const cta = $('ctaBtn')
   if(cta) cta.innerHTML = isBuy
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> 직접 탐색하기 (전체 추천 목록)'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> 전체 단지 목록 직접 보기'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/></svg> 전세 단지 탐색하기'
 
   // step8 전환
@@ -3037,13 +3227,17 @@ function initRentSlider() {
 
 function showOnboardingIfNew() {
   try {
-    if(!localStorage.getItem('jipdame_visited')) {
-      const el = $('onboardingOverlay')
-      if(el) { el.style.display='flex'; el.style.opacity='0'; requestAnimationFrame(()=>{ el.style.opacity='1'; el.style.transition='opacity .3s' }) }
-    }
+    if(!localStorage.getItem('jipdame_visited')) openOnboarding()
   } catch(e) {}
 }
 
+function updateMktSummary(avg, totalVol, aptCount) {
+  const el = $('mktSummary')
+  if(!el || !avg) return
+  const sidoText = $('mktSido')?.selectedOptions?.[0]?.textContent || '선택 지역'
+  const volText = totalVol >= 1000 ? '거래가 활발한 편이에요' : totalVol >= 300 ? '거래는 보통 수준이에요' : '거래가 적은 편이라 가격 흐름을 단정하기 어려워요'
+  el.innerHTML = `지금 <strong>${sidoText}</strong>은 평균 <strong>${fmt(avg)}</strong>에 거래되고 있고, ${volText}.<br><span style="color:var(--muted);font-size:12.5px">단지 ${aptCount}곳 · 거래 ${totalVol.toLocaleString()}건 기준이에요. 평균가는 어떤 평형이 많이 거래됐는지에 따라 달라질 수 있어요.</span>`
+}
 function updateMktDataDate(ymFrom, ymTo) {
   const el = $('mktDataDate')
   if(!el) return
@@ -3181,10 +3375,12 @@ function setView(v) {
   currentView = v
   const listBtn = $('viewList'), mapBtn = $('viewMap')
   const listEl = $('recList'), mapEl = $('recMap')
+  listBtn?.setAttribute('aria-pressed', String(v === 'list'))
+  mapBtn?.setAttribute('aria-pressed', String(v !== 'list'))
   if(v === 'list') {
     if(listBtn) { listBtn.style.background='rgba(232,200,122,.15)'; listBtn.style.borderColor='var(--gold)'; listBtn.style.color='var(--gold)' }
     if(mapBtn)  { mapBtn.style.background='transparent'; mapBtn.style.borderColor='var(--border)'; mapBtn.style.color='var(--muted)' }
-    if(listEl) listEl.style.display='block'
+    if(listEl) listEl.style.display=''
     if(mapEl)  mapEl.style.display='none'
   } else {
     if(mapBtn)  { mapBtn.style.background='rgba(232,200,122,.15)'; mapBtn.style.borderColor='var(--gold)'; mapBtn.style.color='var(--gold)' }
@@ -3240,7 +3436,7 @@ async function updateMapMarkers() {
 
           const div = document.createElement('div')
           div.style.cssText = `background:${color};color:#0a0c12;padding:4px 8px;border-radius:14px;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:pointer;line-height:1.4;text-align:center;position:relative;z-index:999`
-          div.innerHTML = `${label}<br><span style="font-size:9px">${(apt.avgPrice/100000000).toFixed(1)}억</span>`
+          div.innerHTML = `${label}<br><span style="font-size:11px">${(apt.avgPrice/100000000).toFixed(1)}억</span>`
           div.onclick = (e) => { e.stopPropagation(); openSheet(apt) }
 
           const overlay = new kakao.maps.CustomOverlay({ position:pos, content:div, yAnchor:1.3, zIndex:3 })
@@ -3332,7 +3528,7 @@ function renderCards(list) {
   const lw = $('recList')
   if(!lw) return
   if(!list.length) {
-    lw.innerHTML='<div style="text-align:center;padding:40px;color:var(--muted);font-size:12px">필터 조건에 맞는 단지가 없어요</div>'
+    lw.innerHTML='<div class="empty-state">필터 조건에 맞는 단지가 없어요.<br>지역·가격·단지 규모 조건을 넓혀보세요.<br><button type="button" onclick="resetRecFilters()">필터 초기화</button></div>'
     return
   }
   lw.innerHTML=''
@@ -3349,7 +3545,7 @@ function renderCards(list) {
     const capHtml = blocked
       ? `<span style="color:var(--down)">⛔ 대출 불가 · 전액 자기자본 필요</span>`
       : canBuy
-        ? `<span style="color:var(--up)">✓ 구매 가능</span> · 자기자본 ${fmt(selfNeed)} · 월 ${Math.round(mon/10000)}만`
+        ? `<span style="color:var(--up)">✓ 입력 예산 안</span> · 자기자본 ${fmt(selfNeed)} · 월 ${Math.round(mon/10000)}만`
         : `<span style="color:var(--down)">✗ 자기자본 ${fmt(shortage)} 부족</span>`
 
     const card=document.createElement('div')
@@ -3361,14 +3557,14 @@ function renderCards(list) {
           <div class="rc-loc">${apt.dong||''} · ${pyeong}평(${Math.round(apt.area||0)}㎡)${apt.built?' · '+apt.built+'년':''}</div>
         </div>
         <div class="rc-score">
-          <div class="score-num" style="color:${canBuy?'var(--up)':blocked?'var(--down)':'var(--muted)'}">${score}<span style="font-size:10px">점</span></div>
+          <div class="score-num" style="color:${canBuy?'var(--up)':blocked?'var(--down)':'var(--muted)'}">${score}<span style="font-size:12px">점</span></div>
         </div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px">
         <div style="font-size:19px;font-weight:700;color:var(--gold)">${fmt(p)}</div>
-        <div style="font-size:11px;color:var(--muted)">거래 ${apt.count}건${jsr>0?' · 전세가율 '+jsr+'%':''}</div>
+        <div style="font-size:12px;color:var(--muted)">거래 ${apt.count}건${jsr>0?' · 전세가율 '+jsr+'%':''}</div>
       </div>
-      <div style="padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)">${capHtml}</div>`
+      <div style="padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);line-height:1.6">${capHtml}</div>`
     card.addEventListener('click',()=>openSheet(apt))
     lw.appendChild(card)
   })
@@ -3732,6 +3928,11 @@ function applyTimingData(d) {
 
   if($('timingScore')) { $('timingScore').textContent = score; $('timingScore').style.color = color }
   if($('timingLabel')) { $('timingLabel').textContent = label; $('timingLabel').style.color = color }
+  if($('timingSummary')) $('timingSummary').innerHTML = score>=75
+    ? '지금은 금리·물가 같은 시장 분위기가 <strong>집을 사기 나쁘지 않은 쪽</strong>이에요. 그래도 단지별 가격 비교는 꼭 해보세요.'
+    : score>=60 ? '시장 분위기는 <strong>조금씩 나아지는 중</strong>이에요. 마음에 드는 단지가 예산 안에 들면 비교해볼 만해요.'
+    : score>=45 ? '시장 분위기가 아직 <strong>애매한 구간</strong>이에요. 급하지 않다면 조금 지켜보며 후보만 모아두는 것도 방법이에요.'
+    : '지금은 금리 부담 등으로 <strong>서두르기 어려운 분위기</strong>예요. 예산을 보수적으로 잡고 천천히 보세요.'
   if($('timingDesc'))  $('timingDesc').textContent = score>=75?'거시경제 지표들이 부동산 매수에 우호적인 환경을 만들고 있어요.'
     :score>=60?'일부 지표가 우호적이지만 확인이 더 필요한 시점이에요.'
     :score>=45?'현재 환경은 매수보다 관망이 유리할 수 있어요. 지표 개선을 기다려보세요.'
@@ -3872,7 +4073,7 @@ function applyTimingData(d) {
       <div style="display:flex;align-items:center;gap:8px;padding:5px 0">
         <div style="font-size:11px;width:90px;flex-shrink:0">
           <div style="color:var(--text);font-weight:600">${a.label}</div>
-          <div style="font-size:9px;color:var(--muted)">${a.desc}</div>
+          <div style="font-size:11px;color:var(--muted)">${a.desc}</div>
         </div>
         <div style="flex:1;height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden">
           <div style="height:100%;width:${a.pct}%;background:${a.color};border-radius:4px;transition:width .6s"></div>
@@ -3918,7 +4119,7 @@ function applyTimingData(d) {
             </div>
           </div>
         </div>
-        <div style="margin-top:8px;font-size:9px;color:var(--muted)">
+        <div style="margin-top:8px;font-size:11px;color:var(--muted)">
           ※ 추정값이에요. 실제 수익은 시장 상황에 따라 달라져요.
         </div>
       </div>` : `
@@ -3951,8 +4152,8 @@ function drawTimingChart(canvasId, data, label, color, unit='') {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
-        x: { ticks: { color:'#888', font:{size:9}, maxTicksLimit:8 }, grid: { color:'rgba(255,255,255,.04)' } },
-        y: { ticks: { color:'#888', font:{size:9}, callback: v => typeof v === 'number' ? (Number.isInteger(v) ? v+unit : v.toFixed(1)+unit) : v+unit }, grid: { color:'rgba(255,255,255,.04)' } }
+        x: { ticks: { color:'#a7b0c0', font:{size:10}, maxTicksLimit:8 }, grid: { color:'rgba(255,255,255,.04)' } },
+        y: { ticks: { color:'#a7b0c0', font:{size:10}, callback: v => typeof v === 'number' ? (Number.isInteger(v) ? v+unit : v.toFixed(1)+unit) : v+unit }, grid: { color:'rgba(255,255,255,.04)' } }
       }
     }
   })
@@ -4217,6 +4418,7 @@ async function renderMkt(skipRate = false) {
       const avg = data.reduce((s,t)=>s+(t.avgPrice||0),0)/data.length
       const totalVol = data.reduce((s,t)=>s+(t.count||0),0)
       if($('mAvg'))       $('mAvg').textContent       = fmt(avg)
+      updateMktSummary(avg, totalVol, data.length)
       if($('mVol'))       $('mVol').textContent       = totalVol.toLocaleString()+'건'
       if($('mTotalApts')) $('mTotalApts').textContent = data.length+'개'
 
@@ -4263,11 +4465,11 @@ async function loadHighlights() {
           <div style="display:flex;justify-content:space-between;align-items:center">
             <div>
               <div style="font-size:11px;font-weight:600">${t.name}</div>
-              <div style="font-size:9px;color:var(--muted)">${t.dong||''} · ${Math.round(t.area||0)}㎡</div>
+              <div style="font-size:11px;color:var(--muted)">${t.dong||''} · ${Math.round(t.area||0)}㎡</div>
             </div>
             <div style="text-align:right">
               <div style="font-size:12px;font-weight:700;color:${isHigh?'var(--up)':'var(--down)'}">${fmt(t.price)}</div>
-              <div style="font-size:9px;color:${isHigh?'var(--up)':'var(--down)'}">
+              <div style="font-size:11px;color:${isHigh?'var(--up)':'var(--down)'}">
                 ${isHigh?'▲':'▼'} ${Math.abs(t.chgPct)}%
               </div>
             </div>
@@ -4676,6 +4878,7 @@ function renderMktTable(data, sortVal) {
   const avg = sorted.reduce((s,t)=>s+(t.avgPrice||0),0)/sorted.length
   const totalCount = sorted.reduce((s,t)=>s+(t.count||0),0)
   if($('mAvg'))       $('mAvg').textContent       = fmt(avg)
+      updateMktSummary(avg, totalVol, data.length)
   if($('mVol'))       $('mVol').textContent       = totalCount.toLocaleString()+'건'
   if($('mTotalApts')) $('mTotalApts').textContent = sorted.length+'개'
 
@@ -4754,11 +4957,36 @@ function initChips() {
 /* ── 초기화 ── */
 // 통합 필터 함수 (전역)
 
+function updateFilterMoreLabel() {
+  const btn = $('filterMoreToggle'), box = $('filterMore')
+  if(!btn || !box) return
+  const applied = [$('filterSize')?.value, $('filterBudget')?.value].filter(Boolean).length
+    + (parseInt($('filterMinCount')?.value || '5') !== 5 ? 1 : 0)
+  const open = box.classList.contains('open')
+  btn.textContent = open ? '필터 접기 ▴'
+    : `필터 더 보기 (평수 · 가격 · 단지 규모)${applied ? ` · 적용 중 ${applied}개` : ''} ▾`
+}
+function toggleFilterMore() {
+  const box = $('filterMore'), btn = $('filterMoreToggle')
+  if(!box || !btn) return
+  const open = box.classList.toggle('open')
+  btn.setAttribute('aria-expanded', String(open))
+  updateFilterMoreLabel()
+}
+function resetRecFilters() {
+  const set = (id, v) => { const el = $(id); if(el) el.value = v }
+  set('filterSigungu',''); set('filterSize',''); set('filterBudget','')
+  set('filterMinCount','5'); set('sortBy','score_desc')
+  const btn = $('filterCanBuy')
+  if(btn) { btn.dataset.active='0'; btn.setAttribute('aria-pressed','false'); btn.style.background=''; btn.style.borderColor=''; btn.style.color='' }
+  onFilterChange()
+}
 function toggleCanBuyFilter() {
   const btn = $('filterCanBuy')
   if(!btn) return
   const active = btn.dataset.active === '1'
   btn.dataset.active = active ? '0' : '1'
+  btn.setAttribute('aria-pressed', String(!active))
   btn.style.background = active ? 'none' : 'rgba(74,222,128,.15)'
   btn.style.borderColor = active ? 'var(--border)' : 'rgba(74,222,128,.4)'
   btn.style.color = active ? 'var(--muted)' : 'var(--up)'
@@ -4803,6 +5031,7 @@ async function reloadRecData(sido) {
 }
 
 function onFilterChange() {
+  updateFilterMoreLabel()
   if(typeof currentView !== 'undefined' && currentView === 'map') {
     // 지도: allAptData에서 필터 적용해서 마커 업데이트
     renderMapViewFromCache()
@@ -4811,7 +5040,42 @@ function onFilterChange() {
   }
 }
 
+function initA11y() {
+  // 단일 선택 카드: radiogroup/radio 의미 + 키보드(Enter/Space, Space 스크롤 방지)
+  const groups = ['[data-purpose]','[data-h]','[data-household]','[data-hold]','[data-contract]']
+  groups.forEach(sel => {
+    const els = [...document.querySelectorAll(sel)]
+    if(!els.length) return
+    const parent = els[0].parentElement
+    if(parent && !parent.getAttribute('role')) parent.setAttribute('role','radiogroup')
+    const sync = () => els.forEach(e => e.setAttribute('aria-checked', String(e.classList.contains('on'))))
+    els.forEach(e => {
+      e.setAttribute('role','radio'); e.setAttribute('tabindex','0')
+      e.addEventListener('click', sync)
+      e.addEventListener('keydown', ev => {
+        if(ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); e.click() }
+      })
+    })
+    sync()
+    // 저장값 복원 등 프로그램적 변경도 반영
+    new MutationObserver(sync).observe(parent, {subtree:true, attributes:true, attributeFilter:['class']})
+  })
+  // 접힌 영역의 차트는 펼칠 때 크기 재계산 (숨은 상태로 생성되면 0 크기가 됨)
+  document.querySelectorAll('details.fold').forEach(d => {
+    d.addEventListener('toggle', () => {
+      if(!d.open) return
+      requestAnimationFrame(() => d.querySelectorAll('canvas').forEach(c => c._chart?.resize()))
+    })
+  })
+  // 다중 선택 칩: aria-pressed 동기화
+  document.querySelectorAll('#regionChips button, #sizeChips button').forEach(b => {
+    const sync = () => b.setAttribute('aria-pressed', String(b.classList.contains('on')))
+    b.addEventListener('click', sync); sync()
+    new MutationObserver(sync).observe(b, {attributes:true, attributeFilter:['class']})
+  })
+}
 function initApp() {
+  initA11y()
   showOnboardingIfNew()
   updateMktDataDate()
   initExtraChips()
