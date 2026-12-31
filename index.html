@@ -427,9 +427,30 @@ input,select{background:#fffaf2 !important;color:var(--text) !important;border-c
     </div>
     <div class="ob-title" id="heroTitle">지금 살까, 말까?</div>
     <div class="ob-sub" id="heroSub">조건을 입력하면 예산 안에서 볼 만한 단지를 추려드려요</div>
-    <button onclick="openOnboarding()" style="margin-top:12px;background:rgba(232,200,122,.12);border:1px solid rgba(232,200,122,.35);color:var(--gold);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer">처음 오셨나요? 1분 설명 보기</button>
+    <button onclick="openOnboarding()" style="margin-top:12px;background:rgba(232,200,122,.12);border:1px solid rgba(232,200,122,.35);color:var(--gold);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer">💬 챗봇으로 조건 설정하기</button>
   </div>
+  <div id="condSummary" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 4px"></div>
+  <!-- AI 최적 단지 추천 (메인 CTA) -->
+  <button id="aiRecommendBtn" class="cta-primary" onclick="runAiRecommend()">
+    <span style="font-size:22px">✨</span> 내 조건에 맞는 단지 추천받기
+  </button>
+  <p class="cta-note">위에서 입력한 예산·평수·지역 조건을 기준으로 골라드려요. 결과는 참고용이에요.</p>
 
+  <button class="cta-btn cta-secondary" id="ctaBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    전체 단지 목록 직접 보기
+  </button>
+
+  <!-- AI 추천 결과 -->
+  <div id="aiRecommendResult" style="display:none;margin-top:12px;background:var(--card);border-radius:16px;padding:20px;border:1px solid var(--border2)"></div>
+
+  <!-- 최근 추천 내역 -->
+  <div id="aiRecentHistory" style="display:none;margin-top:8px"></div>
+
+
+  <details id="condDetails" style="margin-top:18px">
+    <summary style="cursor:pointer;font-size:14px;font-weight:700;padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:18px;list-style:none">⚙️ 내 조건 자세히 바꾸기 <span style="color:var(--muted);font-weight:400;font-size:12px">목적·자산·지역·평수 등</span></summary>
+    <div style="padding-top:8px">
   <div class="group-head"><span class="group-num">1</span><span class="group-title">내 상황</span><span class="group-desc">목적과 보유 주택</span></div>
   <div class="ob-step-label" id="step1Label">STEP 1 · 매수 목적</div>
   <div class="ob-card">
@@ -646,23 +667,8 @@ input,select{background:#fffaf2 !important;color:var(--text) !important;border-c
 
   </div>
 
-  <!-- AI 최적 단지 추천 (메인 CTA) -->
-  <div class="group-head"><span class="group-num">4</span><span class="group-title">결과 보기</span><span class="group-desc">추천받거나 직접 둘러보기</span></div>
-  <button id="aiRecommendBtn" class="cta-primary" onclick="runAiRecommend()">
-    <span style="font-size:22px">✨</span> 내 조건에 맞는 단지 추천받기
-  </button>
-  <p class="cta-note">위에서 입력한 예산·평수·지역 조건을 기준으로 골라드려요. 결과는 참고용이에요.</p>
-
-  <button class="cta-btn cta-secondary" id="ctaBtn">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-    전체 단지 목록 직접 보기
-  </button>
-
-  <!-- AI 추천 결과 -->
-  <div id="aiRecommendResult" style="display:none;margin-top:12px;background:var(--card);border-radius:16px;padding:20px;border:1px solid var(--border2)"></div>
-
-  <!-- 최근 추천 내역 -->
-  <div id="aiRecentHistory" style="display:none;margin-top:8px"></div>
+    </div>
+  </details>
   <p class="disclaimer">실거래 데이터 기반 참고용 정보이며, 매수·대출 판단의 책임은 이용자에게 있어요. 대출 가능 금액은 규제에 따라 다를 수 있으니 은행에서 확인하세요.</p>
 </div>
 </div>
@@ -772,6 +778,8 @@ input,select{background:#fffaf2 !important;color:var(--text) !important;border-c
   <div class="page-title">시장 현황</div>
   <div class="page-sub">국토교통부 실거래가 신고 자료 기준이에요. 신고까지 시차가 있어 현재 시세와 다를 수 있어요.<br><span id="mktDataDate" style="color:var(--gold)">조회 기간 확인 중</span></div>
 
+  <div id="mktSummary" class="card" style="margin-bottom:12px;padding:16px 18px;font-size:14px;line-height:1.7">시장 상황을 불러오는 중이에요…</div>
+
   <!-- 지역 선택 -->
   <div class="filter-bar">
     <select id="mktSido" aria-label="시장 지역 선택">
@@ -869,6 +877,7 @@ input,select{background:#fffaf2 !important;color:var(--text) !important;border-c
 <div class="mkt-page">
   <div class="page-title">매수 타이밍</div>
   <div class="page-sub">거시경제 지표를 모은 참고 신호예요. 점수만으로 매수를 결정하지 마세요.</div>
+  <div id="timingSummary" class="card" style="margin-bottom:12px;padding:16px 18px;font-size:14px;line-height:1.7">지금 시장 분위기를 살펴보는 중이에요…</div>
   <div class="section-head">참고 신호 요약 <small>지표 방향을 한 숫자로 요약한 값</small></div>
 
   <!-- 종합 판단 -->
@@ -1413,6 +1422,14 @@ function updateSliderUI() {
     : `${ZONE_LABEL[zone]} 기준 · 집값의 ${Math.round(t.ltv*100)}%까지${t.capital ? ' · 총액 최대 6억' : ''} · 스트레스 금리 +${t.stress}%p`)
     + ' · 기존 대출과 취득세·중개보수 등 부대비용은 반영되지 않았어요'
   saveUserState()
+  const cs = $('condSummary')
+  if(cs) {
+    const sizeLabel = (state.sizes||[]).includes('all') ? '평수 상관없음' : (state.sizes||[]).map(v=>v+'평대').join('·')
+    const chips = appMode === 'rent'
+      ? [`📍 ${(state.regions||[]).join('·')}`, `📐 ${sizeLabel}`, `🔑 보증금 ${fmtPower(state.rentBudget*10000)}`]
+      : [`📍 ${(state.regions||[]).join('·')}`, `📐 ${sizeLabel}`, `💰 살 수 있는 집값 약 ${fmtPower(state.power*10000)}`]
+    cs.innerHTML = chips.map(c=>`<span style="background:rgba(255,122,89,.12);border:1px solid rgba(255,122,89,.3);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600">${c}</span>`).join('')
+  }
 }
 
 /* ── 베타 피드백 (Supabase feedback 테이블에 저장, 쓰기만 허용) ── */
@@ -3214,6 +3231,13 @@ function showOnboardingIfNew() {
   } catch(e) {}
 }
 
+function updateMktSummary(avg, totalVol, aptCount) {
+  const el = $('mktSummary')
+  if(!el || !avg) return
+  const sidoText = $('mktSido')?.selectedOptions?.[0]?.textContent || '선택 지역'
+  const volText = totalVol >= 1000 ? '거래가 활발한 편이에요' : totalVol >= 300 ? '거래는 보통 수준이에요' : '거래가 적은 편이라 가격 흐름을 단정하기 어려워요'
+  el.innerHTML = `지금 <strong>${sidoText}</strong>은 평균 <strong>${fmt(avg)}</strong>에 거래되고 있고, ${volText}.<br><span style="color:var(--muted);font-size:12.5px">단지 ${aptCount}곳 · 거래 ${totalVol.toLocaleString()}건 기준이에요. 평균가는 어떤 평형이 많이 거래됐는지에 따라 달라질 수 있어요.</span>`
+}
 function updateMktDataDate(ymFrom, ymTo) {
   const el = $('mktDataDate')
   if(!el) return
@@ -3904,6 +3928,11 @@ function applyTimingData(d) {
 
   if($('timingScore')) { $('timingScore').textContent = score; $('timingScore').style.color = color }
   if($('timingLabel')) { $('timingLabel').textContent = label; $('timingLabel').style.color = color }
+  if($('timingSummary')) $('timingSummary').innerHTML = score>=75
+    ? '지금은 금리·물가 같은 시장 분위기가 <strong>집을 사기 나쁘지 않은 쪽</strong>이에요. 그래도 단지별 가격 비교는 꼭 해보세요.'
+    : score>=60 ? '시장 분위기는 <strong>조금씩 나아지는 중</strong>이에요. 마음에 드는 단지가 예산 안에 들면 비교해볼 만해요.'
+    : score>=45 ? '시장 분위기가 아직 <strong>애매한 구간</strong>이에요. 급하지 않다면 조금 지켜보며 후보만 모아두는 것도 방법이에요.'
+    : '지금은 금리 부담 등으로 <strong>서두르기 어려운 분위기</strong>예요. 예산을 보수적으로 잡고 천천히 보세요.'
   if($('timingDesc'))  $('timingDesc').textContent = score>=75?'거시경제 지표들이 부동산 매수에 우호적인 환경을 만들고 있어요.'
     :score>=60?'일부 지표가 우호적이지만 확인이 더 필요한 시점이에요.'
     :score>=45?'현재 환경은 매수보다 관망이 유리할 수 있어요. 지표 개선을 기다려보세요.'
@@ -4389,6 +4418,7 @@ async function renderMkt(skipRate = false) {
       const avg = data.reduce((s,t)=>s+(t.avgPrice||0),0)/data.length
       const totalVol = data.reduce((s,t)=>s+(t.count||0),0)
       if($('mAvg'))       $('mAvg').textContent       = fmt(avg)
+      updateMktSummary(avg, totalVol, data.length)
       if($('mVol'))       $('mVol').textContent       = totalVol.toLocaleString()+'건'
       if($('mTotalApts')) $('mTotalApts').textContent = data.length+'개'
 
@@ -4848,6 +4878,7 @@ function renderMktTable(data, sortVal) {
   const avg = sorted.reduce((s,t)=>s+(t.avgPrice||0),0)/sorted.length
   const totalCount = sorted.reduce((s,t)=>s+(t.count||0),0)
   if($('mAvg'))       $('mAvg').textContent       = fmt(avg)
+      updateMktSummary(avg, totalVol, data.length)
   if($('mVol'))       $('mVol').textContent       = totalCount.toLocaleString()+'건'
   if($('mTotalApts')) $('mTotalApts').textContent = sorted.length+'개'
 

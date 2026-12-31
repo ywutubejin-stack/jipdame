@@ -77,7 +77,11 @@ assert(!html.includes("$('sClear')"), '검색 지우기 버튼 id 참조가 어�
 assert(html.includes('function updateFilterMoreLabel()'), '접힌 필터 적용 개수 표시가 없음')
 assert(!html.includes('AI가 골라'), 'AI가 골라준다는 과장 문구가 남아 있음')
 assert(html.includes('CHAT_QUESTIONS'), '챗봇식 인트로가 없음')
-assert(html.includes('처음 오셨나요? 1분 설명 보기'), '인트로 다시 보기 버튼이 없음')
+assert(html.includes('챗봇으로 조건 설정하기'), '인트로 다시 보기 버튼이 없음')
+assert(html.includes('id="condSummary"'), '첫 화면 조건 요약 칩이 없음')
+assert(html.includes('id="condDetails"'), '조건 폼 접기가 없음')
+assert(html.includes('id="mktSummary"'), '시장 한줄 요약이 없음')
+assert(html.includes('id="timingSummary"'), '타이밍 한줄 요약이 없음')
 console.log('✓ UI/UX 정돈 항목')
 
 console.log('모든 점검 통과')
