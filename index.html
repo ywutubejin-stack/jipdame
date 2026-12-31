@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
 <title>집담 — 부동산 매수 결정 도우미</title>
+<meta name="description" content="내 예산과 대출 가능 금액에 맞는 아파트 단지를 실거래 데이터로 비교하고, 매수 타이밍까지 분석하는 부동산 매수 결정 도우미">
+<meta property="og:type" content="website">
+<meta property="og:title" content="집담 — 부동산 매수 결정 도우미">
+<meta property="og:description" content="지금 살까, 말까? 내 예산에 맞는 단지를 AI가 골라드려요">
+<meta property="og:url" content="https://ywutubejin-stack.github.io/jipdame/">
+<meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a0c12">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1192,6 +1198,8 @@ function loadUserState() {
   try {
     const saved = JSON.parse(localStorage.getItem('jipdame_state') || '{}')
     return {
+      purpose: ['live','invest'].includes(saved.purpose) ? saved.purpose : 'live',
+      contractYears: saved.contractYears || 2,
       appMode: saved.appMode || 'buy',
       rentBudget: saved.rentBudget || 30000,
       household: saved.household || 'single',
@@ -1204,14 +1212,14 @@ function loadUserState() {
       income: saved.income || 6000,
       rate: saved.rate || 3.6,
       power: 0, maxLoan: 0, monthly: 0,
-      regions: saved.regions || ['서울'],
-      sizes: saved.sizes || ['30'],
+      regions: (saved.regions||[]).filter(r=>['서울','경기','인천','부산','대구','대전','세종','강원'].includes(r)).length ? saved.regions.filter(r=>['서울','경기','인천','부산','대구','대전','세종','강원'].includes(r)) : ['서울'],
+      sizes: (saved.sizes||[]).filter(v=>['10','20','30','40','50','all'].includes(String(v))).length ? saved.sizes.map(String).filter(v=>['10','20','30','40','50','all'].includes(v)) : ['30'],
       favorites: [],
     }
-  } catch(e) { return { purpose:'live', houseCount:0, asset:30000, income:6000, rate:3.6, power:0, maxLoan:0, monthly:0, regions:['서울'], sizes:['30'], favorites:[] } }
+  } catch(e) { return { purpose:'live', contractYears:2, houseCount:0, asset:30000, income:6000, rate:3.6, power:0, maxLoan:0, monthly:0, regions:['서울'], sizes:['30'], favorites:[] } }
 }
 function saveUserState() {
-  try { localStorage.setItem('jipdame_state', JSON.stringify({ purpose:state.purpose, houseCount:state.houseCount, firstTime:state.firstTime,asset:state.asset, income:state.income, rate:state.rate, regions:state.regions, sizes:state.sizes, appMode:appMode, rentBudget:state.rentBudget, household:state.household, workplace:state.workplace, commuteTime:state.commuteTime, holdYears:state.holdYears })) } catch(e) {}
+  try { localStorage.setItem('jipdame_state', JSON.stringify({ purpose:state.purpose, houseCount:state.houseCount, firstTime:state.firstTime,asset:state.asset, income:state.income, rate:state.rate, regions:state.regions, sizes:state.sizes, appMode:appMode, rentBudget:state.rentBudget, household:state.household, workplace:state.workplace, commuteTime:state.commuteTime, holdYears:state.holdYears, contractYears:state.contractYears })) } catch(e) {}
 }
 const state = loadUserState()
 
@@ -1221,7 +1229,7 @@ function calcAptScore(apt) {
   const minPrice = apt.minPrice || price
   const maxPrice = apt.maxPrice || price
   const built    = parseInt(apt.built) || 2000
-  const age      = 2025 - built
+  const age      = new Date().getFullYear() - built
   const count    = apt.count || 0
   const jsr      = apt.jeonseRatio || 0
   const sg       = apt.sigungu || apt.dong || ''
@@ -1336,6 +1344,7 @@ function updateSliderUI() {
   if($('powerNote')) $('powerNote').textContent = t.ltv === 0
     ? '수도권에서 집이 있으면 추가 구입 대출이 안 돼요'
     : `${ZONE_LABEL[zone]} 기준 · 집값의 ${Math.round(t.ltv*100)}%까지${t.capital ? ' · 총액 최대 6억' : ''} · 스트레스 금리 +${t.stress}%p`
+  saveUserState()
 }
 
 /* ── 베타 피드백 (Supabase feedback 테이블에 저장, 쓰기만 허용) ── */
@@ -1869,7 +1878,7 @@ function runAiAnalysis(apt) {
   const minPrice = apt.minPrice || price
   const maxPrice = apt.maxPrice || price
   const built    = parseInt(apt.built) || 2000
-  const age      = 2025 - built
+  const age      = new Date().getFullYear() - built
   const count    = apt.count || 0
   const jsr      = apt.jeonseRatio || 0
   const sg       = apt.sigungu || apt.dong || ''
@@ -1928,6 +1937,7 @@ function runAiAnalysis(apt) {
 
   // 6. 예산
   const budgetInfo=loanInfo(price, aptZone(apt))
+  const power = state.asset*10000 + budgetInfo.loan
   if(budgetInfo.canBuy){reasons.push({icon:'💰',text:`대출 ${fmtPower(budgetInfo.loan)} 포함 구매 가능`,good:true})}
   else{reasons.push({icon:'💰',text:`자기자본 ${fmtPower(budgetInfo.shortage)} 부족`,good:false})}
 
@@ -2116,6 +2126,7 @@ function initExtraChips() {
   if(state.commuteTime) { const el=$('commuteTime'); if(el) el.value=state.commuteTime }
   if(state.household) { document.querySelectorAll('[data-household]').forEach(e=>{ e.classList.toggle('on', e.dataset.household===state.household) }) }
   if(state.holdYears!=null) { document.querySelectorAll('[data-hold]').forEach(e=>{ e.classList.toggle('on', parseInt(e.dataset.hold)===state.holdYears) }) }
+  if(state.contractYears!=null) { document.querySelectorAll('[data-contract]').forEach(e=>{ e.classList.toggle('on', parseInt(e.dataset.contract)===state.contractYears) }) }
 }
 
 async function loadAiEduData(aptName, region) {
@@ -4623,7 +4634,7 @@ function initChips() {
   document.querySelectorAll('[data-purpose]').forEach(btn=>{
     btn.addEventListener('click',function(){
       document.querySelectorAll('[data-purpose]').forEach(c=>c.classList.remove('on'))
-      this.classList.add('on'); state.purpose=this.dataset.purpose
+      this.classList.add('on'); state.purpose=this.dataset.purpose; saveUserState()
     })
   })
   document.querySelectorAll('[data-h]').forEach(btn=>{
@@ -4632,6 +4643,10 @@ function initChips() {
       this.classList.add('on'); state.houseCount=parseInt(this.dataset.h); updateSliderUI()
     })
   })
+  // 저장된 목적 · 지역 · 평형 선택 복원
+  document.querySelectorAll('[data-purpose]').forEach(c=>c.classList.toggle('on', c.dataset.purpose===(state.purpose||'live')))
+  document.querySelectorAll('#regionChips button').forEach(c=>c.classList.toggle('on', (state.regions||[]).includes(c.dataset.r)))
+  document.querySelectorAll('#sizeChips button').forEach(c=>c.classList.toggle('on', (state.sizes||[]).includes(c.dataset.s)))
   // 저장된 주택 수 · 생애최초 선택 복원
   document.querySelectorAll('[data-h]').forEach(c=>c.classList.toggle('on', parseInt(c.dataset.h)===state.houseCount))
   const ft = $('firstTimeChk')
@@ -4662,6 +4677,7 @@ function initChips() {
           state.sizes = selected
         }
       }
+      saveUserState()
     })
   })
 }
