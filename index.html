@@ -402,17 +402,6 @@ input,select{background:#fffaf2 !important;color:var(--text) !important;border-c
 
 
 <!-- 온보딩 오버레이: 챗봇식 인트로 -->
-
-<!-- 이용약관 / 개인정보처리방침 -->
-<div id="policyOverlay" style="display:none;position:fixed;inset:0;background:rgba(64,52,42,.45);z-index:300;align-items:flex-end;justify-content:center">
-  <div style="background:var(--bg2);width:100%;max-width:640px;max-height:88vh;border-radius:24px 24px 0 0;padding:22px 22px calc(22px + var(--safe-b));display:flex;flex-direction:column">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <div id="policyTitle" style="font-family:var(--serif);font-size:19px"></div>
-      <button onclick="closePolicy()" aria-label="닫기" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;padding:6px">✕</button>
-    </div>
-    <div id="policyBody" style="overflow-y:auto;font-size:13.5px;line-height:1.8;color:var(--text)"></div>
-  </div>
-</div>
 <div id="onboardingOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9998;align-items:center;justify-content:center;padding:16px">
   <div style="background:var(--card);border-radius:20px;padding:22px 18px;max-width:420px;width:100%;border:1px solid var(--border2)">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
@@ -681,11 +670,6 @@ input,select{background:#fffaf2 !important;color:var(--text) !important;border-c
     </div>
   </details>
   <p class="disclaimer">실거래 데이터 기반 참고용 정보이며, 매수·대출 판단의 책임은 이용자에게 있어요. 대출 가능 금액은 규제에 따라 다를 수 있으니 은행에서 확인하세요.</p>
-  <p style="text-align:center;font-size:12.5px;margin:10px 0 4px">
-    <a href="#" onclick="openPolicy('terms');return false" style="color:var(--muted)">이용약관</a>
-    <span style="color:var(--border2)"> | </span>
-    <a href="#" onclick="openPolicy('privacy');return false" style="color:var(--muted);font-weight:700">개인정보처리방침</a>
-  </p>
 </div>
 </div>
 
@@ -1450,6 +1434,13 @@ function updateSliderUI() {
 
 /* ── 베타 피드백 (Supabase feedback 테이블에 저장, 쓰기만 허용) ── */
 const FEEDBACK_URL = PROXY.replace('/functions/v1/proxy', '/rest/v1/feedback')
+const EVENTS_URL = PROXY.replace('/functions/v1/proxy', '/rest/v1/events')
+function track(name, props) {
+  try {
+    fetch(EVENTS_URL, { method:'POST', headers:{...HDR,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body: JSON.stringify({ name, props: props||{}, ua: navigator.userAgent.slice(0,120) }), keepalive:true }).catch(()=>{})
+  } catch(e) {}
+}
 let _fbRating = 0, _fbCloseTimer = null
 function setFbRating(n) {
   _fbRating = n
@@ -1582,6 +1573,7 @@ function toggleMoreConds() {
 
 /* ── 네비 ── */
 function navTo(p) {
+  track('tab_view', { tab:p })
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'))
   document.querySelectorAll('.nb').forEach(x=>{ x.classList.remove('active'); x.removeAttribute('aria-current') })
   $('page-'+p)?.classList.add('active')
@@ -2640,6 +2632,7 @@ ${state.household === 'couple' ? '★ 신혼/부부: 향후 자녀 계획을 위
 }
 
 async function runAiRecommend() {
+  track('ai_recommend_click', { mode:appMode })
   if(appMode === 'rent') { runAiRentRecommend(); return }
   const btn = $('aiRecommendBtn')
   const result = $('aiRecommendResult')
@@ -3108,6 +3101,7 @@ function chatAnswer(i) {
     const summary = appMode === 'rent'
       ? `좋아요, 조건을 반영했어요. 보증금 <strong>${fmtPower(state.rentBudget*10000)}</strong> 안에서 ${state.regions[0]} 지역 전세 후보를 추려드릴게요.`
       : `좋아요, 조건을 반영했어요. 지금 조건이면 대출까지 포함해 <strong>${fmtPower(state.power*10000)}</strong> 정도 집까지 볼 수 있어요.<br><span style="color:var(--muted)">기존 대출과 취득세·중개보수 같은 부대비용은 빠져 있으니 참고만 해주세요.</span>`
+    track('chat_complete', { mode:appMode, region:state.regions?.[0]||'' })
     _chatLog.push({html: summary, mine:false})
     renderChat()
   }
@@ -3143,34 +3137,8 @@ async function chatFinish(showAiPick) {
     }
   }
 }
-
-const POLICY_TEXT = {
-  terms: { title:'이용약관', body:`
-    <p><strong>제1조 (목적)</strong><br>집담(이하 "서비스")은 실거래 데이터와 이용자가 입력한 조건을 바탕으로 부동산 매수·전세 판단을 돕는 참고 정보를 제공합니다.</p>
-    <p><strong>제2조 (정보의 성격)</strong><br>서비스가 제공하는 구매력 계산, 단지 추천, 시장·타이밍 분석은 참고용 정보이며, 매수·전세 계약이나 대출 실행을 권유하거나 보장하지 않습니다. 최종 판단과 그 결과에 대한 책임은 이용자에게 있습니다.</p>
-    <p><strong>제3조 (데이터의 한계)</strong><br>실거래 자료는 신고 시차 등으로 실제 시세와 다를 수 있고, 대출 가능 여부와 금액은 금융기관의 심사와 현행 규제에 따라 달라집니다. 계약 전 반드시 금융기관과 전문가에게 확인하세요.</p>
-    <p><strong>제4조 (이용자의 의무)</strong><br>이용자는 서비스를 부정한 목적으로 사용하거나, 자동화된 방법으로 과도한 요청을 보내거나, 타인의 정보를 도용해서는 안 됩니다.</p>
-    <p><strong>제5조 (서비스 변경·중단)</strong><br>운영자는 서비스 내용을 변경하거나 중단할 수 있으며, 중요한 변경은 서비스 내 공지로 알립니다.</p>
-    <p><strong>제6조 (문의)</strong><br>서비스 관련 문의는 앱 내 문의 기능을 이용해 주세요.</p>
-    <p style="color:var(--muted)">시행일: 2027년 1월 1일</p>` },
-  privacy: { title:'개인정보처리방침', body:`
-    <p>집담은 회원가입 없이 이용할 수 있으며, 아래와 같이 정보를 처리합니다.</p>
-    <p><strong>1. 기기에 저장되는 정보</strong><br>자산, 소득, 금리, 목적, 지역, 평수, 가구 유형, 직장 위치 등 입력 조건과 관심 단지는 이용자 기기의 브라우저 저장소(localStorage)에만 저장됩니다. 브라우저 데이터를 삭제하면 함께 지워집니다.</p>
-    <p><strong>2. AI 추천 시 전송되는 정보</strong><br>AI 추천을 실행하면 입력 조건(자산·소득·지역·평수·가구 유형·직장 위치 등)이 추천 문장 생성을 위해 서버(Supabase)를 거쳐 AI 서비스(Google Gemini)로 전송됩니다. 이름·연락처 같은 식별 정보는 전송하지 않습니다.</p>
-    <p><strong>3. 피드백·문의</strong><br>피드백과 문의를 남기면 작성 내용과 기기 정보(user-agent)가 서버(Supabase)에 저장됩니다. 문의 글은 숨김 처리되지 않은 경우 다른 이용자에게 공개될 수 있으니, 연락처 등 개인정보는 적지 마세요.</p>
-    <p><strong>4. 외부 데이터 조회</strong><br>실거래·금리 등 공공 데이터와 지도 정보는 서버를 거쳐 공공기관 및 지도 서비스에서 조회합니다. 이 과정에서 입력 조건이 공공기관에 전송되지는 않습니다.</p>
-    <p><strong>5. 보관과 삭제</strong><br>기기에 저장된 정보는 이용자가 직접 삭제할 수 있습니다. 서버에 저장된 피드백·문의의 삭제를 원하면 문의 기능으로 요청해 주세요.</p>
-    <p style="color:var(--muted)">시행일: 2027년 1월 1일</p>` },
-}
-function openPolicy(kind) {
-  const p = POLICY_TEXT[kind]
-  if(!p) return
-  $('policyTitle').textContent = p.title
-  $('policyBody').innerHTML = p.body
-  $('policyOverlay').style.display = 'flex'
-}
-function closePolicy() { $('policyOverlay').style.display = 'none' }
 function openOnboarding() {
+  track('chat_start')
   _chatLog = []
   const el = $('onboardingOverlay')
   if(el) { el.style.display='flex'; el.style.opacity='0'; requestAnimationFrame(()=>{ el.style.opacity='1'; el.style.transition='opacity .3s' }) }
@@ -3319,6 +3287,7 @@ function toggleFav() {
   }
   saveFavs(); updateFavBtn()
   const isFavNow = isFav()
+  track(isFavNow ? 'fav_add' : 'fav_remove')
   showToast(isFavNow ? '⭐ 관심단지에 추가됐어요' : '관심단지에서 삭제됐어요', isFavNow ? 'success' : 'info')
   if(document.getElementById('page-fav')?.classList.contains('active')) renderFavs()
 }
