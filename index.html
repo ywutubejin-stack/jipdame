@@ -402,6 +402,17 @@ input,select{background:#fffaf2 !important;color:var(--text) !important;border-c
 
 
 <!-- 온보딩 오버레이: 챗봇식 인트로 -->
+
+<!-- 이용약관 / 개인정보처리방침 -->
+<div id="policyOverlay" style="display:none;position:fixed;inset:0;background:rgba(64,52,42,.45);z-index:300;align-items:flex-end;justify-content:center">
+  <div style="background:var(--bg2);width:100%;max-width:640px;max-height:88vh;border-radius:24px 24px 0 0;padding:22px 22px calc(22px + var(--safe-b));display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div id="policyTitle" style="font-family:var(--serif);font-size:19px"></div>
+      <button onclick="closePolicy()" aria-label="닫기" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;padding:6px">✕</button>
+    </div>
+    <div id="policyBody" style="overflow-y:auto;font-size:13.5px;line-height:1.8;color:var(--text)"></div>
+  </div>
+</div>
 <div id="onboardingOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9998;align-items:center;justify-content:center;padding:16px">
   <div style="background:var(--card);border-radius:20px;padding:22px 18px;max-width:420px;width:100%;border:1px solid var(--border2)">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
@@ -670,6 +681,11 @@ input,select{background:#fffaf2 !important;color:var(--text) !important;border-c
     </div>
   </details>
   <p class="disclaimer">실거래 데이터 기반 참고용 정보이며, 매수·대출 판단의 책임은 이용자에게 있어요. 대출 가능 금액은 규제에 따라 다를 수 있으니 은행에서 확인하세요.</p>
+  <p style="text-align:center;font-size:12.5px;margin:10px 0 4px">
+    <a href="#" onclick="openPolicy('terms');return false" style="color:var(--muted)">이용약관</a>
+    <span style="color:var(--border2)"> | </span>
+    <a href="#" onclick="openPolicy('privacy');return false" style="color:var(--muted);font-weight:700">개인정보처리방침</a>
+  </p>
 </div>
 </div>
 
@@ -3047,12 +3063,6 @@ const CHAT_QUESTIONS = {
     {label:'20평대 (59㎡)', value:'20'}, {label:'30평대 (84㎡)', value:'30'}, {label:'40평대 (112㎡)', value:'40'}, {label:'상관없어요', value:'all'} ]},
   region: { q:'주로 어느 지역을 보고 계세요?', choices:[
     {label:'서울', value:'서울'}, {label:'경기', value:'경기'}, {label:'인천', value:'인천'}, {label:'부산', value:'부산'}, {label:'대구', value:'대구'}, {label:'대전', value:'대전'} ]},
-  household: { q:'누구와 함께 살 집인가요?<br><span style="color:var(--muted)">학교나 생활 환경 추천에 반영해요.</span>', choices:[
-    {label:'혼자 살아요', value:'single'}, {label:'신혼·부부예요', value:'couple'}, {label:'맞벌이예요', value:'dual'}, {label:'자녀가 있어요', value:'family'} ]},
-  workplace: { q:'직장은 어디쯤이에요?<br><span style="color:var(--muted)">출퇴근 시간을 추천에 반영할 수 있어요.</span>', input:true, placeholder:'예: 강남역, 여의도, 판교', choices:[
-    {label:'강남', value:'강남역'}, {label:'여의도', value:'여의도'}, {label:'판교', value:'판교역'}, {label:'종로·광화문', value:'광화문'}, {label:'직장 없음·재택', value:''} ]},
-  commute: { q:'출퇴근은 몇 분까지 괜찮으세요?', choices:[
-    {label:'30분 이내', value:30}, {label:'45분 이내', value:45}, {label:'1시간 이내', value:60}, {label:'상관없어요', value:999} ]},
 }
 function chatBubble(html, mine) {
   return `<div style="align-self:${mine?'flex-end':'flex-start'};max-width:92%;background:${mine?'rgba(232,200,122,.18)':'var(--bg3)'};border:1px solid ${mine?'rgba(232,200,122,.4)':'var(--border)'};border-radius:${mine?'16px 4px 16px 16px':'4px 16px 16px 16px'};padding:12px 14px;font-size:14px;line-height:1.65">${html}</div>`
@@ -3063,14 +3073,7 @@ function renderChat() {
   chat.innerHTML = _chatLog.map(m => chatBubble(m.html, m.mine)).join('')
   chat.scrollTop = chat.scrollHeight
   const step = CHAT_QUESTIONS[_chatStep]
-  if(step && step.input) {
-    box.innerHTML = step.choices.map((c,i) =>
-      `<button onclick="chatAnswer(${i})" style="background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:999px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer">${c.label}</button>`).join('')
-      + `<div style="display:flex;gap:8px;width:100%;margin-top:4px">
-           <input id="chatTextInput" type="text" placeholder="${step.placeholder||''}" style="flex:1;min-height:46px;font-size:16px;padding:10px 14px">
-           <button onclick="chatTextAnswer()" style="background:var(--gold);border:none;color:#fff;border-radius:14px;padding:0 20px;font-size:14px;font-weight:700;cursor:pointer">입력</button>
-         </div>`
-  } else if(step) {
+  if(step) {
     box.innerHTML = step.choices.map((c,i) =>
       `<button onclick="chatAnswer(${i})" style="background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:999px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer">${c.label}</button>`).join('')
   } else {
@@ -3098,25 +3101,8 @@ function chatAnswer(i) {
   else if(_chatStep === 'income') { state.income = choice.value; chatAsk('size') }
   else if(_chatStep === 'rentBudget') { state.rentBudget = choice.value; chatAsk('size') }
   else if(_chatStep === 'size') { state.sizes = [choice.value]; chatAsk('region') }
-  else if(_chatStep === 'region') { state.regions = [choice.value]; chatAsk('household') }
-  else if(_chatStep === 'household') { state.household = choice.value; chatAsk('workplace') }
-  else if(_chatStep === 'workplace') {
-    state.workplace = choice.value
-    if(choice.value) chatAsk('commute'); else chatDone()
-  }
-  else if(_chatStep === 'commute') { state.commuteTime = choice.value; chatDone() }
-  saveUserState()
-}
-function chatTextAnswer() {
-  const el = $('chatTextInput')
-  const value = (el?.value || '').trim()
-  if(!value) return
-  _chatLog.push({html: value, mine:true})
-  state.workplace = value
-  saveUserState()
-  chatAsk('commute')
-}
-function chatDone() {
+  else if(_chatStep === 'region') {
+    state.regions = [choice.value]
     applyChatConditions()
     _chatStep = 'done'
     const summary = appMode === 'rent'
@@ -3124,6 +3110,7 @@ function chatDone() {
       : `좋아요, 조건을 반영했어요. 지금 조건이면 대출까지 포함해 <strong>${fmtPower(state.power*10000)}</strong> 정도 집까지 볼 수 있어요.<br><span style="color:var(--muted)">기존 대출과 취득세·중개보수 같은 부대비용은 빠져 있으니 참고만 해주세요.</span>`
     _chatLog.push({html: summary, mine:false})
     renderChat()
+  }
   saveUserState()
 }
 function applyChatConditions() {
@@ -3134,9 +3121,6 @@ function applyChatConditions() {
   document.querySelectorAll('[data-h]').forEach(c=>c.classList.toggle('on', parseInt(c.dataset.h)===state.houseCount))
   document.querySelectorAll('#regionChips button').forEach(c=>c.classList.toggle('on', (state.regions||[]).includes(c.dataset.r)))
   document.querySelectorAll('#sizeChips button').forEach(c=>c.classList.toggle('on', (state.sizes||[]).includes(c.dataset.s)))
-  document.querySelectorAll('[data-household]').forEach(c=>c.classList.toggle('on', c.dataset.household===state.household))
-  if($('workplaceInput')) $('workplaceInput').value = state.workplace || ''
-  if($('commuteTime') && state.commuteTime) $('commuteTime').value = state.commuteTime
   updateSliderUI()
   if(appMode === 'rent') updateRentBudget()
   saveUserState()
@@ -3159,6 +3143,33 @@ async function chatFinish(showAiPick) {
     }
   }
 }
+
+const POLICY_TEXT = {
+  terms: { title:'이용약관', body:`
+    <p><strong>제1조 (목적)</strong><br>집담(이하 "서비스")은 실거래 데이터와 이용자가 입력한 조건을 바탕으로 부동산 매수·전세 판단을 돕는 참고 정보를 제공합니다.</p>
+    <p><strong>제2조 (정보의 성격)</strong><br>서비스가 제공하는 구매력 계산, 단지 추천, 시장·타이밍 분석은 참고용 정보이며, 매수·전세 계약이나 대출 실행을 권유하거나 보장하지 않습니다. 최종 판단과 그 결과에 대한 책임은 이용자에게 있습니다.</p>
+    <p><strong>제3조 (데이터의 한계)</strong><br>실거래 자료는 신고 시차 등으로 실제 시세와 다를 수 있고, 대출 가능 여부와 금액은 금융기관의 심사와 현행 규제에 따라 달라집니다. 계약 전 반드시 금융기관과 전문가에게 확인하세요.</p>
+    <p><strong>제4조 (이용자의 의무)</strong><br>이용자는 서비스를 부정한 목적으로 사용하거나, 자동화된 방법으로 과도한 요청을 보내거나, 타인의 정보를 도용해서는 안 됩니다.</p>
+    <p><strong>제5조 (서비스 변경·중단)</strong><br>운영자는 서비스 내용을 변경하거나 중단할 수 있으며, 중요한 변경은 서비스 내 공지로 알립니다.</p>
+    <p><strong>제6조 (문의)</strong><br>서비스 관련 문의는 앱 내 문의 기능을 이용해 주세요.</p>
+    <p style="color:var(--muted)">시행일: 2027년 1월 1일</p>` },
+  privacy: { title:'개인정보처리방침', body:`
+    <p>집담은 회원가입 없이 이용할 수 있으며, 아래와 같이 정보를 처리합니다.</p>
+    <p><strong>1. 기기에 저장되는 정보</strong><br>자산, 소득, 금리, 목적, 지역, 평수, 가구 유형, 직장 위치 등 입력 조건과 관심 단지는 이용자 기기의 브라우저 저장소(localStorage)에만 저장됩니다. 브라우저 데이터를 삭제하면 함께 지워집니다.</p>
+    <p><strong>2. AI 추천 시 전송되는 정보</strong><br>AI 추천을 실행하면 입력 조건(자산·소득·지역·평수·가구 유형·직장 위치 등)이 추천 문장 생성을 위해 서버(Supabase)를 거쳐 AI 서비스(Google Gemini)로 전송됩니다. 이름·연락처 같은 식별 정보는 전송하지 않습니다.</p>
+    <p><strong>3. 피드백·문의</strong><br>피드백과 문의를 남기면 작성 내용과 기기 정보(user-agent)가 서버(Supabase)에 저장됩니다. 문의 글은 숨김 처리되지 않은 경우 다른 이용자에게 공개될 수 있으니, 연락처 등 개인정보는 적지 마세요.</p>
+    <p><strong>4. 외부 데이터 조회</strong><br>실거래·금리 등 공공 데이터와 지도 정보는 서버를 거쳐 공공기관 및 지도 서비스에서 조회합니다. 이 과정에서 입력 조건이 공공기관에 전송되지는 않습니다.</p>
+    <p><strong>5. 보관과 삭제</strong><br>기기에 저장된 정보는 이용자가 직접 삭제할 수 있습니다. 서버에 저장된 피드백·문의의 삭제를 원하면 문의 기능으로 요청해 주세요.</p>
+    <p style="color:var(--muted)">시행일: 2027년 1월 1일</p>` },
+}
+function openPolicy(kind) {
+  const p = POLICY_TEXT[kind]
+  if(!p) return
+  $('policyTitle').textContent = p.title
+  $('policyBody').innerHTML = p.body
+  $('policyOverlay').style.display = 'flex'
+}
+function closePolicy() { $('policyOverlay').style.display = 'none' }
 function openOnboarding() {
   _chatLog = []
   const el = $('onboardingOverlay')
